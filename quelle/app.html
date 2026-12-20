@@ -448,7 +448,7 @@ function vStart(){
     <h2 class="sec">Üben</h2>
     <div class="stat"><div><b>${ALL.filter(c=>known(c.id)).length}</b><small>Karten sicher</small></div><div><b>${due}</b><small>schwierig</small></div><div><b>${ALL.length}</b><small>Karten gesamt</small></div></div>
     <a class="btn ai" style="width:100%" href="#karten">Karteikarten öffnen</a>
-    <p style="color:var(--mute);font-size:13px;margin:18px 0 0">${window.PWA ? 'Dein Fortschritt wird auf diesem Gerät gespeichert. Die App funktioniert auch ohne Internet.' : 'Dein Fortschritt wird gespeichert und mit deinem Konto synchronisiert, wenn du angemeldet bist.'}</p>
+    <p id="offl" style="color:var(--mute);font-size:13px;margin:18px 0 0">${window.PWA ? 'Dein Fortschritt wird auf diesem Gerät gespeichert. Offline-Speicher wird vorbereitet …' : 'Dein Fortschritt wird gespeichert und mit deinem Konto synchronisiert, wenn du angemeldet bist.'}</p>
   </div>`;
 }
 
@@ -675,11 +675,18 @@ function vResult(){
   $('#new').onclick = () => startSession(pool());
 }
 
+/* ---------- Offline-Status (nur Web-App) ---------- */
+let offlineReady = false;
+function showOffline(){ const e = document.getElementById('offl'); if (e && window.PWA) e.textContent = offlineReady ? 'Offline bereit: Die App läuft jetzt auch ohne Internet. Dein Fortschritt bleibt auf diesem Gerät.' : 'Dein Fortschritt wird auf diesem Gerät gespeichert. Offline-Speicher wird vorbereitet …'; }
+if (window.PWA && 'serviceWorker' in navigator && window.caches) {
+  navigator.serviceWorker.ready.then(async () => { for (let i = 0; i < 20 && !offlineReady; i++) { const ks = await caches.keys(); for (const k of ks) if (k.startsWith('kizuna-') && k !== 'kizuna-fonts' && await (await caches.open(k)).match('./index.html', {ignoreSearch:true, ignoreVary:true})) offlineReady = true; if (!offlineReady) await new Promise(r => setTimeout(r, 500)); } showOffline(); }).catch(() => {});
+}
+
 /* ---------- Router ---------- */
 function route(){
   const h = location.hash.slice(1); let m;
   if (X && h !== 'abfrage' && X.i < X.ids.length && X.i > 0) {} // Sitzung bleibt erhalten
-  if (!h || h === 'start') vStart();
+  if (!h || h === 'start') { vStart(); showOffline(); }
   else if (m = h.match(/^l-(L\w+?)(?:-(voc|\d+))?$/)) vLesson(m[1], m[2]);
   else if (m = h.match(/^g-(G\d+)$/)) vGrammar(m[1]);
   else if (h === 'grammatik') vGrammarList();
