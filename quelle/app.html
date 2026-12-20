@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Kizuna Japanisch</title>
+<meta name="claude:search" content="Eine Japanisch-Lern-App mit Lektionen, Vokabellisten, Grammatikseiten und Karteikarten. Man liest Dialoge mit Romaji, übt Hiragana und Katakana und fragt Vokabeln einzelner oder mehrerer Lektionen ab, im Lern-, Abfrage- oder Prüfungsmodus. Indigoblaue Nachtszene mit Lagerhaus und Sternen, Kana in großer Schreibschrift. Ähnlich einem Lehrbuch mit Vokabeltrainer.">
+<!--PWA-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Shippori+Mincho:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf6,#0d1322);--card:light-dark(#ffffff,#161e33);--ink:light-dark(#1a1d29,#eceef5);--mute:light-dark(#5d6275,#a2a9bf);
+--ai:light-dark(#1d3461,#7f9fe0);--ai-d:#14264a;--shu:light-dark(#d8432a,#ff7559);--line:light-dark(#e3e1da,#28324d);--soft:light-dark(#eef1f8,#1b2540);
+--ok:light-dark(#2f7d4f,#6fd19a);--bad:light-dark(#c23a2a,#ff8a76);--gold:light-dark(#a8741a,#e6b55a);
+--jp:"Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;--min:"Shippori Mincho","Hiragino Mincho ProN",serif;--brush:"Klee One","Hiragino Maru Gothic ProN",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--jp);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ai)}
+:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.scroll{overflow-x:auto}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .back{border:0;background:none;width:44px;height:44px;margin-left:-10px;border-radius:12px;display:grid;place-items:center}
+header.top .back[hidden]{display:none}
+header.top h1{font:700 17px/1.2 var(--jp);margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);min-height:44px;border:0;background:none;padding:0 4px}
+.tog i{width:40px;height:24px;border-radius:12px;background:var(--line);position:relative;transition:.2s}
+.tog i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px #0003}
+.tog[aria-pressed=true] i{background:var(--ai)}
+.tog[aria-pressed=true] i::after{left:19px}
+main{padding:0 0 calc(84px + env(safe-area-inset-bottom))}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;text-decoration:none;color:var(--mute);font-size:12px;min-height:56px}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a.on{color:var(--shu)}
+/* Start */
+.hero{position:relative;background:linear-gradient(#0f1d3d,#25427a 70%,#3a5a92);color:#fff;overflow:hidden}
+.hero svg.scene{display:block;width:100%;height:auto;height:clamp(300px,46vh,420px)}
+.hero .txt{position:absolute;left:0;right:0;top:0;padding:22px max(20px,env(safe-area-inset-left));max-width:760px;margin:0 auto}
+.hero .kz{font:800 clamp(44px,11vw,72px)/1 var(--min);letter-spacing:.04em}
+.hero .sub{font:500 16px/1.4 var(--jp);opacity:.9;margin-top:8px;max-width:22em}
+.cont{margin:-34px auto 0;position:relative}
+.cont a{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:16px 18px;text-decoration:none;color:var(--ink);box-shadow:0 10px 30px #0b163033;border:1px solid var(--line)}
+.cont .big{font:800 30px/1 var(--min);color:var(--shu);width:56px;text-align:center}
+.cont small{color:var(--mute);display:block;font-size:13px}
+.cont b{font-size:17px}
+h2.sec{font:700 14px/1 var(--jp);color:var(--mute);margin:30px 0 12px}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:27px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl li a{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;text-decoration:none;color:var(--ink)}
+.tl .dot{position:relative;width:56px;height:56px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;font:800 22px/1 var(--min);color:var(--ai)}
+.tl .dot.k{font-family:var(--brush)}
+.tl .t1{font-weight:700;font-size:16.5px;line-height:1.3}
+.tl .t2{color:var(--mute);font-size:13.5px}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:3px}
+/* Lektion */
+.lhead{background:var(--ai-d);color:#fff;padding:22px 0 0}
+.lhead .wrap>small{opacity:.75;font-size:13px}
+.lhead h2{font:800 clamp(28px,7vw,42px)/1.1 var(--min);margin:4px 0 6px}
+.lhead .de{font-size:17px;opacity:.9}
+.lhead .meta{font-size:13.5px;opacity:.8;margin:12px 0 0;line-height:1.5}
+.lhead .meta a{color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:16px 0 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:0;background:#ffffff1f;color:#fff;border-radius:12px 12px 0 0;padding:10px 14px;min-height:44px;font-size:14.5px;font-weight:500}
+.chips button.on{background:var(--bg);color:var(--ink);font-weight:700}
+article{padding:18px 0 10px}
+article h3{font:700 19px/1.3 var(--jp);margin:24px 0 8px}
+article h4{font:700 16px/1.3 var(--jp);margin:18px 0 6px}
+article p{margin:0 0 14px}
+article .ln{display:block}
+article .ro{display:block;color:var(--mute);font-style:italic;font-size:14.5px}
+body:not(.romaji) .ro{display:none}
+article .sd{display:block;color:var(--gold);font-style:italic;font-size:14.5px;margin:6px 0}
+blockquote{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:light-dark(#fdeeea,#3a1f1c);border-left:4px solid var(--shu)}
+blockquote p:last-child{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:0 0 14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+ul.ck{list-style:none;padding:0}
+ul.ck label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;min-height:44px}
+ul.ck input{width:22px;height:22px;margin-top:2px;accent-color:var(--ok);flex:none}
+.dl{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;margin:10px 0}
+.dl .who{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 var(--jp);color:#fff;background:var(--c,#556)}
+.dl .bub{background:var(--card);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:start}
+.dl .jp{font-size:18px;line-height:1.55}
+.dl .ro{grid-column:1}
+.spk{border:0;background:var(--soft);color:var(--ai);width:36px;height:36px;border-radius:50%;display:none;place-items:center;flex:none}
+.tts .spk{display:grid}
+.spk svg{width:18px;height:18px}
+.spk.on{background:var(--shu);color:#fff}
+details.sol{margin:-6px 0 16px}
+details.sol summary{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;background:var(--soft);color:var(--ai);font-size:14px;font-weight:700;cursor:pointer;list-style:none}
+details.sol summary::-webkit-details-marker{display:none}
+details.sol div{margin-top:8px;padding:12px 14px;border-radius:12px;border:1px dashed var(--ok);font-size:15.5px}
+.exn{display:block;font-weight:700;color:var(--ai)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin:28px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--shu);border-color:var(--shu);color:#fff}
+.btn.ai{background:var(--ai);border-color:var(--ai);color:light-dark(#fff,#0d1322)}
+.btn[disabled]{opacity:.4}
+/* Vokabeln & Kana */
+.voc{list-style:none;margin:0 0 20px;padding:0;border-top:1px solid var(--line)}
+.voc li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.voc .jp{font-size:20px;font-weight:500}
+.voc .kj{color:var(--mute);opacity:.6;font-size:13px;margin-left:8px}
+.voc .de{grid-column:1}
+.voc .tag{font-size:12.5px;color:var(--mute)}
+.voc .sf{grid-column:1;font-size:13.5px;color:var(--shu)}
+.voc .spk{grid-row:1/span 3;grid-column:2;align-self:center}
+.kgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0 18px}
+.kgrid button{aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px}
+.kgrid b{font:600 clamp(26px,7vw,36px)/1.1 var(--brush)}
+.kgrid small{color:var(--mute);font-size:13px}
+.kgrid .m3 b{color:var(--ok)}
+.kgrid .gap{visibility:hidden}
+.kgrid.sm{grid-template-columns:repeat(5,minmax(0,1fr))}
+.kgrid.sm b{font-size:clamp(20px,5.5vw,28px)}
+dialog{border:0;border-radius:22px;padding:0;background:var(--card);color:var(--ink);width:min(92vw,420px);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0b1220aa}
+.kd{padding:24px;text-align:center}
+.kd .c{font:600 110px/1.1 var(--brush);color:var(--ai)}
+.kd .r{font-size:24px;font-weight:700}
+.kd p{text-align:left;margin:14px 0 0;font-size:15.5px}
+.kd .row{display:flex;gap:10px;justify-content:center;margin-top:18px}
+/* Karten */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.panel h3{margin:0 0 10px;font:700 16px/1.3 var(--jp)}
+.panel .hint{color:var(--mute);font-size:13.5px;margin:-4px 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;user-select:none}
+.opt[aria-pressed=true]{border-color:var(--ai);background:var(--ai);color:light-dark(#fff,#0d1322)}
+.opt .n{font-size:12.5px;opacity:.75}
+.lsel{display:grid;gap:8px}
+.lrow{border:1.5px solid var(--line);border-radius:14px;padding:6px 6px 6px 12px;background:var(--bg)}
+.lrow.on{border-color:var(--ai)}
+.lrow>label{display:flex;align-items:center;gap:12px;min-height:44px}
+.lrow input{width:22px;height:22px;accent-color:var(--ai);flex:none}
+.lrow .lt{flex:1;line-height:1.3}
+.lrow .lt small{display:block;color:var(--mute);font-size:13px}
+.lrow .opts{padding:4px 0 6px 34px}
+.lrow .opts .opt{min-height:38px;padding:0 11px;font-size:14px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.go{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));padding:10px 0;background:linear-gradient(transparent,var(--bg) 30%)}
+.go .btn{width:100%;font-size:17px;min-height:54px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font:800 28px/1.1 var(--min)}
+.stat small{color:var(--mute);font-size:13px}
+/* Sitzung */
+.sess{display:flex;flex-direction:column;min-height:calc(100dvh - 140px - env(safe-area-inset-bottom) - env(safe-area-inset-top));padding-top:12px}
+.prog{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--mute)}
+.prog .bar{flex:1;margin:0;height:8px}
+.prog .bar i{background:var(--shu)}
+.fc{flex:1;margin:14px 0;perspective:1200px;min-height:300px;display:flex}
+.fc .in{position:relative;flex:1;transition:transform .45s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 34px #0b16301f;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.face.b{transform:rotateY(180deg);background:light-dark(#f4f6fc,#1a2440)}
+.face .q{font:600 clamp(32px,10vw,54px)/1.25 var(--brush);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.face .q.de{font:700 clamp(24px,7vw,34px)/1.3 var(--jp)}
+.face .q.kana{font-size:clamp(90px,30vw,150px);line-height:1;color:var(--ai)}
+.face .ask{color:var(--mute);font-size:14px;margin-bottom:12px}
+.face .ro{color:var(--mute);font-style:italic;font-size:17px;margin-top:6px}
+.face .a2{font-size:15px;color:var(--mute);margin-top:12px;line-height:1.5}
+.face .kj{font-size:14px;color:var(--mute);opacity:.7;margin-top:6px}
+.face .tap{position:absolute;bottom:14px;font-size:13px;color:var(--mute)}
+.face .spk{position:absolute;top:14px;right:14px;width:44px;height:44px}
+.face .lid{position:absolute;top:16px;left:18px;font-size:12.5px;color:var(--mute)}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rate button{min-height:58px;border-radius:16px;border:0;font-weight:700;font-size:15px;color:#fff}
+.rate .r0{background:var(--bad)}.rate .r1{background:var(--gold)}.rate .r2{background:var(--ok)}
+.mc{display:grid;gap:8px}
+.mc button{min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);font-size:18px;text-align:left;padding:8px 16px;display:flex;align-items:center;gap:12px}
+.mc button .k{flex:none;width:26px;height:26px;border-radius:8px;background:var(--soft);font-size:13px;display:grid;place-items:center;color:var(--mute)}
+.mc button.jp{font-family:var(--brush);font-size:21px}
+.mc button.ok{border-color:var(--ok);background:light-dark(#e6f4ec,#173526)}
+.mc button.no{border-color:var(--bad);background:light-dark(#fbe9e6,#3d1d19)}
+.next{margin-top:10px}
+.next .btn{width:100%}
+.res{text-align:center;padding:30px 0 10px}
+.res .pc{font:800 clamp(64px,20vw,110px)/1 var(--min);color:var(--ai)}
+.res .pc.good{color:var(--ok)}
+.res p{color:var(--mute);margin:8px 0 20px}
+.res .btns{display:grid;gap:10px;max-width:420px;margin:0 auto}
+.wrong{list-style:none;padding:0;margin:20px 0;text-align:left}
+.wrong li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wrong li b{font-weight:500;font-size:18px}
+.glist{list-style:none;padding:0;margin:0}
+.glist a{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.glist .g{width:56px;height:56px;border-radius:14px;background:light-dark(#fdeeea,#3a1f1c);color:var(--shu);display:grid;place-items:center;font:800 18px/1 var(--min)}
+.glist small{display:block;color:var(--mute);font-size:13.5px}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){table{font-size:14px}}
+</style>
+</head>
+<body class="romaji">
+<header class="top">
+  <button class="back" id="back" hidden aria-label="Zurück"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="ttl">Kizuna · Japanisch</h1>
+  <button class="tog" id="romaji" aria-pressed="true">Romaji <i></i></button>
+</header>
+<main id="view"><div class="wrap"><p class="empty">Lädt …</p></div></main>
+<nav class="tabs">
+  <a href="#start" id="n-start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg>Lektionen</a>
+  <a href="#karten" id="n-karten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Karteikarten</a>
+  <a href="#grammatik" id="n-grammatik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M7 7l-3 8a3 3 0 0 0 6 0zM17 7l-3 8a3 3 0 0 0 6 0z"/></svg>Grammatik</a>
+</nav>
+<dialog id="dlg"></dialog>
+<script id="data" type="application/json">/*DATA*/{}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const JP = /[\u3040-\u30ff\u3400-\u9fff]/;
+const WA = {N:'Nomen',V:'Verb',iA:'い-Adjektiv',naA:'な-Adjektiv',Adv:'Adverb',Part:'Partikel',Ausdr:'Ausdruck',Pron:'Pronomen / Fragewort',Kopula:'Kopula',Konj:'Konjunktion',Suffix:'Suffix','Zähl':'Zählwort'};
+const VG = {u:'う-Verb',ru:'る-Verb',irr:'unregelmäßig'};
+const WHO = {'ゆい':'#d8432a','はな':'#1d3461','たなか':'#2f7d4f','けん':'#a8741a'};
+const PK = {'1':'Paket 1','2':'Paket 2','3':'Paket 3','4':'Paket 4','5':'Paket 5',var:'Varianten',kombi:'Kombinationen'};
+const lessonById = id => D.lessons.find(l => l.id === id);
+
+/* ---------- Fortschritt (Gerät + Konto) ---------- */
+const LS = 'kizuna-v1';
+let P = {ts:0, cards:{}, checks:{}, sel:null, last:null, romaji:true};
+try { const s = JSON.parse(localStorage.getItem(LS)); if (s) P = Object.assign(P, s); } catch(e) {}
+let dbDoc = null, dbReady = false, saveT = null;
+function save(){
+  P.ts = Date.now();
+  try { localStorage.setItem(LS, JSON.stringify(P)); } catch(e) {}
+  clearTimeout(saveT);
+  saveT = setTimeout(() => { if (dbDoc && dbReady) dbDoc.set(JSON.parse(JSON.stringify(P))).catch(()=>{}); }, 1500);
+}
+(async () => {
+  try {
+    const db = await window.claude?.use?.('db'); const user = await window.claude?.use?.('user');
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    dbDoc = db.doc('data/users/' + id + '/progress');
+    const snap = await dbDoc.get();
+    if (snap.exists) { const r = JSON.parse(JSON.stringify(snap.data())); if ((r.ts||0) > (P.ts||0)) { P = Object.assign(P, r); try{localStorage.setItem(LS, JSON.stringify(P));}catch(e){} applyRomaji(); render(); } }
+    dbReady = true;
+    if (snap.exists && (snap.data().ts||0) < (P.ts||0)) save();
+    if (!snap.exists && P.ts) save();
+  } catch(e) {}
+})();
+
+/* ---------- Vorlesen ---------- */
+let tts = null;
+(async () => { try { tts = await window.claude?.use?.('tts'); if (tts) document.body.classList.add('tts'); } catch(e) {} })();
+const synth = window.speechSynthesis;
+let jaVoice = null;
+function pickVoice(){ try { const v = synth.getVoices(); jaVoice = v.find(x => /^ja/i.test(x.lang)) || null; if (jaVoice && !tts) document.body.classList.add('tts'); } catch(e) {} }
+if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
+function say(text, btn){
+  if (!text) return;
+  if (!tts && jaVoice) {
+    synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = jaVoice; u.lang = jaVoice.lang; u.rate = 0.85;
+    document.querySelectorAll('.spk.on').forEach(b => b.classList.remove('on')); btn?.classList.add('on');
+    u.onend = u.onerror = () => btn?.classList.remove('on'); synth.speak(u); return;
+  }
+  if (!tts) return;
+  document.querySelectorAll('.spk.on').forEach(b => b.classList.remove('on'));
+  btn?.classList.add('on');
+  tts.speak(text, {language:'ja', rate:0.85}).catch(()=>{}).finally(() => btn?.classList.remove('on'));
+}
+const spk = t => `<button class="spk" data-say="${esc(t)}" aria-label="Vorlesen">${SPK}</button>`;
+const sayText = t => t.replace(/[（(][^）)]*[）)]/g,'').replace(/[「」]/g,'').trim();
+
+/* ---------- Romaji ---------- */
+function applyRomaji(){ document.body.classList.toggle('romaji', P.romaji !== false); $('#romaji').setAttribute('aria-pressed', P.romaji !== false); }
+$('#romaji').onclick = () => { P.romaji = P.romaji === false; applyRomaji(); save(); };
+applyRomaji();
+
+/* ---------- Markdown ---------- */
+function linkTo(text, href){
+  let m; if (/\.md$|\//.test(text)) text = 'Liste';
+  if (m = href.match(/kana\/(hiragana|katakana)\.md$/)) return `<a href="#l-${m[1]==='hiragana'?'L00a':'L00b'}-voc">${text}</a>`;
+  if (m = href.match(/(G\d+)-[^/]*\.md$/)) return `<a href="#g-${m[1]}">${text}</a>`;
+  if (m = href.match(/lektionen\/(L\w+)\.md$/)) return `<a href="#l-${m[1]}-voc">${text}</a>`;
+  if (m = href.match(/02_lektionen\/(L\w+)\//)) return `<a href="#l-${m[1]}">${text}</a>`;
+  return text;
+}
+function inline(s){
+  s = esc(s);
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, h) => linkTo(t, h));
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<i>$2</i>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  return s;
+}
+const isRo = l => /^\*[^*(（].*\*$/.test(l.trim()) && !JP.test(l);
+const isSd = l => /^\*[(（].*[)）]\*?$/.test(l.trim()) || /^\*\(.*\)\*$/.test(l.trim());
+const cells = l => l.trim().replace(/^\||\|$/g,'').split('|').map(c => c.trim());
+const blockStart = l => /^(#{1,4}\s|\||>)/.test(l);
+
+function md(src, ctx = {}){
+  const L = src.split('\n'), out = []; let i = 0, ck = 0, pend = null;
+  const sol = (k) => ctx.sol && ctx.sol[k] ? `<details class="sol"><summary>Lösung</summary><div>${inline(ctx.sol[k])}</div></details>` : '';
+  const push = (h) => { out.push(h); if (pend && !/^<h/.test(h)) { out.push(sol(pend)); pend = null; } };
+  while (i < L.length){
+    const l = L[i];
+    if (!l.trim() || l.trim().startsWith('🖼')) { i++; continue; }
+    let m;
+    if (m = l.match(/^(#{1,4})\s+(.*)$/)) {
+      const lv = Math.min(4, m[1].length + 1), t = m[2];
+      const k = t.match(/^(Ü\d+)/); if (k) pend = k[1];
+      out.push(`<h${lv}>${inline(t)}</h${lv}>`); i++; continue;
+    }
+    if (l.startsWith('|')) {
+      const rows = []; while (i < L.length && L[i].startsWith('|')) { if (!/^\|\s*:?-/.test(L[i])) rows.push(cells(L[i])); i++; }
+      const [h, ...b] = rows;
+      push(`<div class="scroll"><table><thead><tr>${h.map(c=>`<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${b.map(r=>`<tr>${r.map(c=>`<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+      continue;
+    }
+    if (l.startsWith('>')) {
+      const q = []; while (i < L.length && L[i].startsWith('>')) { q.push(L[i].replace(/^>\s?/, '')); i++; }
+      push(`<blockquote>${md(q.join('\n'))}</blockquote>`); continue;
+    }
+    if (/^\s*[-*]\s/.test(l) && !/^\*[^*\s]/.test(l)) {
+      const it = []; while (i < L.length && /^\s*[-*]\s/.test(L[i])) { it.push(L[i].replace(/^\s*[-*]\s/, '')); i++; }
+      if (it.every(x => /^\[[ x]\]/.test(x))) {
+        push(`<ul class="ck">${it.map(x => { const key = (ctx.id||'') + ':' + (ck++); return `<li><label><input type="checkbox" data-ck="${esc(key)}" ${P.checks[key]?'checked':''}><span>${inline(x.replace(/^\[[ x]\]\s*/,''))}</span></label></li>`; }).join('')}</ul>`);
+      } else push(`<ul>${it.map(x => `<li>${inline(x)}</li>`).join('')}</ul>`);
+      continue;
+    }
+    // Absatz
+    const p = []; while (i < L.length && L[i].trim() && !(p.length && blockStart(L[i]))) { if (!L[i].trim().startsWith('🖼')) p.push(L[i]); i++; }
+    let html = '', ex = null;
+    for (let j = 0; j < p.length; j++){
+      const t = p[j].trim();
+      const em = t.match(/^\*\*(Ü\d+)/); if (j === 0 && em) ex = em[1];
+      const dm = ctx.dialog && t.match(/^([^\s：:]{1,6})：(.+)$/);
+      if (dm) {
+        let ro = ''; if (p[j+1] && isRo(p[j+1])) { ro = `<span class="ro">${inline(p[j+1].trim().slice(1,-1))}</span>`; j++; }
+        const c = WHO[dm[1]] || '#5d6275';
+        html += `<div class="dl"><span class="who" style="--c:${c}">${esc(dm[1])}</span><div class="bub"><span class="jp">${inline(dm[2])}</span>${spk(sayText(dm[2]))}${ro}</div></div>`;
+      } else if (isSd(t)) html += `<span class="sd">${inline(t.replace(/^\*|\*$/g,''))}</span>`;
+      else if (isRo(t)) html += `<span class="ro">${inline(t.slice(1,-1))}</span>`;
+      else html += `<span class="ln">${inline(t)}</span>`;
+    }
+    push(ctx.dialog && /class="dl"/.test(html) ? `<div>${html}</div>` : `<p>${html}</p>`);
+    if (ex) out.push(sol(ex));
+  }
+  return out.join('');
+}
+function sections(src){
+  const parts = src.split(/^## /m); const head = parts.shift();
+  return {head, secs: parts.map(p => { const n = p.indexOf('\n'); return {title: p.slice(0, n).trim(), body: p.slice(n+1)}; })};
+}
+function solutions(secs){
+  const s = secs.find(x => /^Lösungen/.test(x.title)); const o = {};
+  if (s) s.body.split('\n').forEach(l => { const m = l.match(/^(Ü\d+):\s*(.+)$/); if (m) o[m[1]] = m[2]; });
+  return o;
+}
+
+/* ---------- Karten erzeugen ---------- */
+function kanaCards(){
+  const out = [];
+  for (const s of ['H','K']) for (const k of D.kana[s]) {
+    const set = s === 'H' ? 'L00a' : 'L00b';
+    out.push({id:k.id+':z', set, t:'kana', g:k.g, q:k.c, a:k.r, say:k.c, k});
+    out.push({id:k.id+':r', set, t:'kanar', g:k.g, q:k.r, a:k.c, say:k.c, k});
+  }
+  return out;
+}
+function vocCards(){
+  const out = [];
+  for (const l of D.lessons) for (const v of l.vocab) {
+    const say = v.kana.replace(/[～~]/g,'').split(' / ')[0];
+    out.push({id:v.id+':b', set:l.id, t:'bed', wa:v.wa, q:v.kana, a:v.de, say, v});
+    out.push({id:v.id+':d', set:l.id, t:'rueck', wa:v.wa, q:v.de, a:v.kana, say, v});
+    if (v.sf) v.sf.split(';').map(x => x.trim()).filter(Boolean).forEach((x, n) => {
+      const m = x.match(/^([^:：]+)[:：]\s*(.+)$/); if (!m) return;
+      out.push({id:v.id+':s'+n, set:l.id, t:'sf', wa:v.wa, q:v.kana, form:m[1].trim(), a:m[2].trim(), say:m[2].trim().split(/\s/)[0], v});
+    });
+  }
+  return out;
+}
+const ALL = [...kanaCards(), ...vocCards()];
+const TYPES = [
+  {id:'kana', n:'Zeichen → Romaji', kana:true}, {id:'kanar', n:'Romaji → Zeichen', kana:true},
+  {id:'bed', n:'Japanisch → Deutsch'}, {id:'rueck', n:'Deutsch → Japanisch'}, {id:'sf', n:'Sonderformen'}];
+const st = id => P.cards[id] || {b:0, r:0, w:0};
+const hard = id => { const s = P.cards[id]; return s && s.w > 0 && s.b < 3; };
+const known = id => (P.cards[id]?.b || 0) >= 3;
+
+function lessonCards(lid){ return ALL.filter(c => c.set === lid && c.t !== 'kanar' && c.t !== 'rueck'); }
+function mastery(lid){ const c = lessonCards(lid); return c.length ? c.filter(x => known(x.id)).length / c.length : 0; }
+
+/* ---------- Ansichten ---------- */
+const view = $('#view');
+function setNav(tab, title, back){
+  ['start','karten','grammatik'].forEach(t => $('#n-'+t).classList.toggle('on', t === tab));
+  $('#ttl').textContent = title; $('#back').hidden = !back; $('#back').onclick = () => { location.hash = back; };
+}
+const short = l => {
+  const m = l.title.match(/^Lektion\s+(\w+)\s+–\s+(.+?)(?:\s+·\s+(.+))?$/);
+  return m ? {nr: m[1], jp: m[2], de: m[3] || ''} : {nr: l.id, jp: l.title, de: ''};
+};
+const lname = id => 'Lektion ' + (id.startsWith('L00') ? '0' + id.slice(3) : +id.slice(1));
+const mark = l => l.id === 'L00a' ? 'あ' : l.id === 'L00b' ? 'ア' : String(+l.id.slice(1));
+
+function scene(){
+  const stars = [[40,30,1.6],[120,60,1.1],[210,24,1.4],[300,70,1],[380,36,1.8],[470,58,1.2],[560,22,1.3],[640,64,1],[720,40,1.6],[90,110,1],[260,120,1.2],[520,110,.9],[690,118,1.1],[760,90,1.3],[340,140,.9],[610,150,1]];
+  return `<svg class="scene" viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-label="Nachts in Nara: das Lagerhaus der Familie Hoshino unter Sternen">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1733"/><stop offset="1" stop-color="#2d4b83"/></linearGradient>
+  <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f1e8"/><stop offset="1" stop-color="#d6d6dc"/></linearGradient>
+  <radialGradient id="moon"><stop offset=".6" stop-color="#fff6d8"/><stop offset="1" stop-color="#fff6d800"/></radialGradient></defs>
+  <rect width="800" height="420" fill="url(#sky)"/>
+  ${stars.map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".85"/>`).join('')}
+  <circle cx="690" cy="92" r="46" fill="url(#moon)" opacity=".5"/><circle cx="690" cy="92" r="26" fill="#fff6d8"/>
+  <path d="M0 300 C120 250 200 262 300 236 S480 250 560 228 S720 246 800 232 V420 H0Z" fill="#3b5a90" opacity=".55"/>
+  <path d="M0 330 C140 300 260 318 380 296 S620 310 800 290 V420 H0Z" fill="#22396a"/>
+  <g transform="translate(300 196)">
+    <ellipse cx="120" cy="214" rx="180" ry="12" fill="#0a1430" opacity=".5"/>
+    <rect x="18" y="74" width="210" height="140" fill="url(#wall)"/>
+    <rect x="198" y="74" width="30" height="140" fill="#b9bcc8"/>
+    <g fill="#2a3554">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${24+i*26} 170 l13 13 -13 13 -13 -13z"/>`).join('')}</g>
+    <rect x="18" y="160" width="210" height="4" fill="#2a3554"/>
+    <path d="M-6 80 Q120 60 252 80 L232 44 Q120 30 14 44Z" fill="#1a2038"/>
+    <path d="M14 44 Q120 30 232 44 L214 22 Q120 10 32 22Z" fill="#262d4b"/>
+    <rect x="96" y="102" width="40" height="34" fill="#2a3554"/><rect x="100" y="106" width="32" height="26" fill="#ffd27a"/>
+    <rect x="70" y="150" width="0" height="0"/>
+  </g>
+  <g transform="translate(610 250)" fill="#0f1b3a"><path d="M40 160 C44 110 30 70 52 20 C58 70 70 110 66 160Z"/><ellipse cx="50" cy="40" rx="60" ry="16"/><ellipse cx="22" cy="74" rx="44" ry="12"/><ellipse cx="80" cy="86" rx="40" ry="11"/></g>
+  </svg>`;
+}
+
+function vStart(){
+  setNav('start', 'Kizuna · Japanisch');
+  const last = lessonById(P.last) || D.lessons[0];
+  const s = short(last);
+  const due = ALL.filter(c => hard(c.id)).length;
+  view.innerHTML = `<section class="hero">${scene()}<div class="txt"><div class="kz">絆</div><div class="sub">Japanisch lernen mit Familie Hoshino. Band 1, Lektion 0 bis 3</div></div></section>
+  <div class="wrap">
+    <div class="cont"><a href="#l-${last.id}"><span class="big">${esc(mark(last))}</span><span><small>${P.last ? 'Weiterlernen' : 'Hier anfangen'}</small><b>${esc(s.jp)}</b> <small>${esc(s.de || lname(last.id))}</small></span></a></div>
+    <h2 class="sec">Lektionen</h2>
+    <ul class="tl">${D.lessons.map(l => { const t = short(l), m = Math.round(mastery(l.id)*100); return `<li><a href="#l-${l.id}"><span class="dot ${l.id.startsWith('L00')?'k':''}">${esc(mark(l))}</span><span><span class="t2">${esc(lname(l.id))}</span><div class="t1">${esc(t.jp)}${t.de ? ' · ' + esc(t.de) : ''}</div><div class="bar" title="${m}% der Karten sicher"><i style="width:${m}%"></i></div></span></a></li>`; }).join('')}</ul>
+    <h2 class="sec">Üben</h2>
+    <div class="stat"><div><b>${ALL.filter(c=>known(c.id)).length}</b><small>Karten sicher</small></div><div><b>${due}</b><small>schwierig</small></div><div><b>${ALL.length}</b><small>Karten gesamt</small></div></div>
+    <a class="btn ai" style="width:100%" href="#karten">Karteikarten öffnen</a>
+    <p style="color:var(--mute);font-size:13px;margin:18px 0 0">${window.PWA ? 'Dein Fortschritt wird auf diesem Gerät gespeichert. Die App funktioniert auch ohne Internet.' : 'Dein Fortschritt wird gespeichert und mit deinem Konto synchronisiert, wenn du angemeldet bist.'}</p>
+  </div>`;
+}
+
+function vocList(l){
+  if (!l.vocab.length) return '';
+  return `<h3>Wörter (${l.vocab.length})</h3><ul class="voc">${l.vocab.map(v => {
+    const info = [WA[v.wa] || v.wa, v.wa === 'V' ? (VG[v.info.split(' ')[0]] || '') : '', v.wa === 'V' ? v.info.replace(/^\w+\s*·?\s*/,'') : v.info].filter(Boolean).join(' · ');
+    return `<li><span class="jp">${esc(v.kana)}${v.k && v.k !== v.kana ? `<span class="kj">${esc(v.k)}</span>` : ''}</span>${v.r ? `<span class="ro">${esc(v.r)}</span>` : ''}<span class="de">${esc(v.de)} <span class="tag">${esc(info)}</span></span>${v.sf ? `<span class="sf">Sonderform: ${esc(v.sf)}</span>` : ''}${spk(v.kana.replace(/[～~]/g,'').split(' / ')[0])}</li>`; }).join('')}</ul>
+    ${l.tips ? md(l.tips.replace(/^## /,'### ')) : ''}
+    <a class="btn ai" href="#karten-${l.id}">Vokabeln dieser Lektion abfragen</a>`;
+}
+function kanaGrid(s){
+  const ks = D.kana[s], base = ks.filter(k => /^\d$/.test(k.g));
+  const pos = {a:0,i:1,u:2,e:3,o:4};
+  // Grundtabelle in Gojūon-Form
+  const rows = []; let cur = null;
+  for (const k of base) {
+    if (!cur || cur.row !== k.row || k.row.startsWith('n (')) { cur = {row:k.row, cells:Array(5).fill(null)}; rows.push(cur); }
+    const v = k.r === 'n' ? 0 : pos[k.r.slice(-1)] ?? 0;
+    const slot = k.row === 'y' ? [0,2,4][cur.cells.filter(Boolean).length] : k.row === 'w' ? [0,4][cur.cells.filter(Boolean).length] : v;
+    cur.cells[slot] = k;
+  }
+  const cell = k => k ? `<button data-kana="${esc(k.id)}" class="${known(k.id+':z')?'m3':''}"><b>${esc(k.c)}</b><small>${esc(k.r)}</small></button>` : '<button class="gap" tabindex="-1" aria-hidden="true"></button>';
+  const grid = (arr, cls='') => `<div class="kgrid ${cls}">${arr.map(cell).join('')}</div>`;
+  return `<h3>Grundzeichen</h3><p class="ln" style="color:var(--mute);font-size:14px">Tippe ein Zeichen an für Merkhilfe und Beispielwort. Grün = sicher gelernt.</p>${grid(rows.flatMap(r => r.cells))}
+  <h3>Varianten mit ゛ und ゜</h3>${grid(ks.filter(k=>k.g==='var'),'sm')}
+  <h3>Kombinationen</h3>${grid(ks.filter(k=>k.g==='kombi'),'sm')}
+  <a class="btn ai" href="#karten-${s==='H'?'L00a':'L00b'}">${s==='H'?'Hiragana':'Katakana'} abfragen</a>`;
+}
+function kanaDialog(id){
+  const k = [...D.kana.H, ...D.kana.K].find(x => x.id === id); if (!k) return;
+  const d = $('#dlg');
+  d.innerHTML = `<div class="kd"><div class="c">${esc(k.c)}</div><div class="r">${esc(k.r)}</div>
+    ${k.hint ? `<p><b>Merkhilfe:</b> ${esc(k.hint)}</p>` : ''}${k.ex ? `<p><b>Beispiel:</b> ${esc(k.ex)}</p>` : ''}
+    <div class="row">${document.body.classList.contains('tts') ? `<button class="btn" data-say="${esc(k.c)}">${SPK} Anhören</button>` : ''}<button class="btn ai" id="dclose">Schließen</button></div></div>`;
+  d.showModal(); $('#dclose').onclick = () => d.close();
+}
+const d0 = $('#dlg'); d0.addEventListener('click', e => { if (e.target === d0) d0.close(); });
+
+function vLesson(id, tab){
+  const l = lessonById(id); if (!l) return vStart();
+  if (P.last !== id) { P.last = id; save(); }
+  const s = short(l), {head, secs} = sections(l.md), sol = solutions(secs);
+  const vis = secs.filter(x => !/^Lösungen/.test(x.title));
+  let ti = tab === 'voc' ? vis.findIndex(x => /Vokabeln|Zeichen/.test(x.title)) : +tab || 0; if (ti < 0 || ti >= vis.length) ti = 0;
+  const meta = head.split('\n').filter(x => x.trim() && !x.startsWith('# '));
+  setNav('start', lname(l.id), '#start');
+  const sec = vis[ti];
+  let body = md(sec.body, {sol, id: l.id + ':' + ti, dialog: /Lesetext/.test(sec.title)});
+  if (/Vokabeln/.test(sec.title)) body += vocList(l);
+  if (/Zeichen/.test(sec.title)) body += kanaGrid(l.id === 'L00a' ? 'H' : 'K');
+  const name = t => t.replace(/^\d+\.\s*/, '').replace(/\s*[–(].*$/, '').replace(/^Das kann ich jetzt$/, 'Check');
+  view.innerHTML = `<section class="lhead"><div class="wrap"><small>${esc(lname(l.id))}</small>
+    <h2>${esc(s.jp)}</h2>${s.de ? `<div class="de">${esc(s.de)}</div>` : ''}
+    <div class="meta">${meta.map(inline).join('<br>')}</div>
+    <div class="chips" role="tablist">${vis.map((x, i) => `<button role="tab" aria-selected="${i===ti}" class="${i===ti?'on':''}" data-tab="${i}">${esc(name(x.title))}</button>`).join('')}</div></div></section>
+    <div class="wrap"><article><h3 style="margin-top:4px;font-size:22px">${inline(sec.title.replace(/^\d+\.\s*/, ''))}</h3>${body}
+    <div class="pager">${ti > 0 ? `<a class="btn" href="#l-${l.id}-${ti-1}">← ${esc(name(vis[ti-1].title))}</a>` : '<span></span>'}${ti < vis.length-1 ? `<a class="btn pri" href="#l-${l.id}-${ti+1}">${esc(name(vis[ti+1].title))} →</a>` : `<a class="btn pri" href="#karten-${l.id}">Karteikarten →</a>`}</div></article></div>`;
+  view.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { history.replaceState(null, '', '#l-' + l.id + '-' + b.dataset.tab); route(); });
+  view.querySelector('.chips .on')?.scrollIntoView({inline:'center', block:'nearest'});
+  window.scrollTo(0, 0);
+}
+
+function vGrammarList(){
+  setNav('grammatik', 'Grammatik');
+  view.innerHTML = `<div class="wrap"><h2 class="sec">Grammatik zu Lektion 1 bis 3</h2><ul class="glist">${D.grammar.map(g => {
+    const m = g.title.match(/^(G\d+)\s+–\s+(.+)$/); return `<li><a href="#g-${g.id}"><span class="g">${esc(g.id)}</span><span><b>${esc(m ? m[2] : g.title)}</b><small>Lektion ${esc(+g.lesson.slice(1))}</small></span></a></li>`; }).join('')}</ul></div>`;
+}
+function vGrammar(id){
+  const g = D.grammar.find(x => x.id === id); if (!g) return vGrammarList();
+  const {head, secs} = sections(g.md), sol = solutions(secs);
+  const m = g.title.match(/^(G\d+)\s+–\s+(.+)$/);
+  setNav('grammatik', g.id, '#grammatik');
+  const meta = head.split('\n').filter(x => x.trim() && !x.startsWith('# '));
+  view.innerHTML = `<section class="lhead" style="background:#7a2a1f;padding-bottom:22px"><div class="wrap"><small>${esc(g.id)} · Lektion ${esc(+g.lesson.slice(1))}</small><h2>${esc(m ? m[2] : g.title)}</h2><div class="meta">${meta.map(inline).join('<br>')}</div></div></section>
+  <div class="wrap"><article>${secs.filter(x => !/^Lösungen/.test(x.title)).map(x => `<h3>${inline(x.title)}</h3>${md(x.body, {sol, id:g.id})}`).join('')}
+  <div class="pager"><a class="btn" href="#l-${esc(g.lesson)}">Zur Lektion</a><a class="btn pri" href="#karten-${esc(g.lesson)}">Vokabeln üben</a></div></article></div>`;
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Karteikarten: Auswahl ---------- */
+const defSel = () => ({sets:{L00a:{on:false, g:['1','2','3','4','5','var','kombi']}, L00b:{on:false, g:['1','2','3','4','5','var','kombi']}, L01:{on:true}, L02:{on:false}, L03:{on:false}},
+  types:['kana','bed','rueck','sf'], wa:'alle', hard:false, mode:'lernen', order:'zufall', n:20});
+function sel(){ if (!P.sel) P.sel = defSel(); const d = defSel(); for (const k in d.sets) if (!P.sel.sets[k]) P.sel.sets[k] = d.sets[k]; return P.sel; }
+function pool(S = sel()){
+  return ALL.filter(c => {
+    const s = S.sets[c.set]; if (!s || !s.on) return false;
+    if (!S.types.includes(c.t)) return false;
+    if (c.k && !(s.g || []).includes(c.k.g)) return false;
+    if (S.wa !== 'alle' && c.wa !== undefined) { if (S.wa === 'Ausdr' ? !['Ausdr','Konj','Part','Suffix','Kopula'].includes(c.wa) : c.wa !== S.wa) return false; }
+    if (S.wa !== 'alle' && c.k) return false;
+    if (S.hard && !hard(c.id)) return false;
+    return true;
+  });
+}
+function vCards(preset){
+  setNav('karten', 'Karteikarten');
+  const S = sel();
+  if (preset && lessonById(preset)) {
+    for (const k in S.sets) S.sets[k].on = k === preset;
+    if (preset.startsWith('L00')) { if (!S.types.some(t => t === 'kana' || t === 'kanar')) S.types.push('kana'); }
+    else if (!S.types.some(t => ['bed','rueck','sf'].includes(t))) S.types.push('bed');
+    save(); history.replaceState(null, '', '#karten');
+  }
+  const pl = pool();
+  const opt = (k, v, label, on, extra='') => `<button class="opt" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}" ${extra}>${label}</button>`;
+  view.innerHTML = `<div class="wrap" style="padding-top:16px">
+  <div class="panel"><h3>1. Lektionen</h3><p class="hint">Eine, mehrere oder alle. Bei Hiragana und Katakana kannst du Pakete wählen.</p>
+    <div class="quick">${opt('all','1','Alle', D.lessons.every(l => S.sets[l.id].on))}${opt('all','kana','Nur Kana', S.sets.L00a.on && S.sets.L00b.on && !S.sets.L01.on && !S.sets.L02.on && !S.sets.L03.on)}${opt('all','voc','Nur Vokabeln L1–3', !S.sets.L00a.on && !S.sets.L00b.on && S.sets.L01.on && S.sets.L02.on && S.sets.L03.on)}</div>
+    <div class="lsel">${D.lessons.map(l => { const s = S.sets[l.id], t = short(l), n = ALL.filter(c => c.set === l.id && S.types.includes(c.t)).length;
+      return `<div class="lrow ${s.on?'on':''}"><label><input type="checkbox" data-set="${l.id}" ${s.on?'checked':''}><span class="lt">${esc(lname(l.id))} · ${esc(t.jp)}<small>${esc(t.de)}${t.de?' · ':''}${n} Karten · ${Math.round(mastery(l.id)*100)} % sicher</small></span></label>
+      ${l.id.startsWith('L00') && s.on ? `<div class="opts">${Object.keys(PK).map(g => opt('g', l.id + '|' + g, PK[g], s.g.includes(g))).join('')}</div>` : ''}</div>`; }).join('')}</div></div>
+  <div class="panel"><h3>2. Kartentypen</h3><div class="opts">${TYPES.map(t => opt('type', t.id, t.n, S.types.includes(t.id))).join('')}</div></div>
+  <div class="panel"><h3>3. Filter</h3><div class="opts">${[['alle','Alle Wörter'],['N','Nur Nomen'],['Pron','Nur Pronomen / Fragewörter'],['Ausdr','Nur Ausdrücke & Partikeln']].map(([v,n]) => opt('wa', v, n, S.wa === v)).join('')}${opt('hard','1','Nur schwierige Karten', S.hard)}</div></div>
+  <div class="panel"><h3>4. Modus</h3><div class="opts">${[['lernen','Lernen','Karte umdrehen, selbst bewerten'],['abfrage','Abfrage','Vier Antworten zur Wahl'],['pruefung','Prüfung','Feste Anzahl, Ergebnis in %']].map(([v,n]) => opt('mode', v, n, S.mode === v)).join('')}</div>
+    <p class="hint" style="margin:10px 0 6px">Reihenfolge</p><div class="opts">${[['zufall','Zufällig'],['lektion','Nach Lektion'],['schwer','Schwierigste zuerst']].map(([v,n]) => opt('order', v, n, S.order === v)).join('')}</div>
+    <p class="hint" style="margin:10px 0 6px">Anzahl</p><div class="opts">${[[10,'10'],[20,'20'],[50,'50'],[0,'Alle']].map(([v,n]) => opt('n', v, n, S.n === v)).join('')}</div></div>
+  <div class="go"><button class="btn pri" id="start" ${pl.length ? '' : 'disabled'}>${pl.length ? `Los geht's · ${S.n && S.n < pl.length ? S.n + ' von ' + pl.length : pl.length} Karten` : 'Keine Karten für diese Auswahl'}</button></div>
+  </div>`;
+  view.querySelectorAll('[data-set]').forEach(b => b.onchange = () => { S.sets[b.dataset.set].on = b.checked; save(); vCards(); });
+  view.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const {k, v} = b.dataset;
+    if (k === 'all') { for (const l of D.lessons) S.sets[l.id].on = v === '1' || (v === 'kana') === l.id.startsWith('L00'); if (v === 'kana' && !S.types.some(t=>t.startsWith('kana'))) S.types.push('kana'); }
+    if (k === 'g') { const [lid, g] = v.split('|'), a = S.sets[lid].g; const i = a.indexOf(g); i < 0 ? a.push(g) : a.splice(i, 1); }
+    if (k === 'type') { const i = S.types.indexOf(v); i < 0 ? S.types.push(v) : S.types.splice(i, 1); }
+    if (k === 'wa') S.wa = v; if (k === 'hard') S.hard = !S.hard; if (k === 'mode') S.mode = v; if (k === 'order') S.order = v; if (k === 'n') S.n = +v;
+    save(); const y = scrollY; vCards(); scrollTo(0, y);
+  });
+  $('#start').onclick = () => startSession(pool());
+}
+
+/* ---------- Karteikarten: Sitzung ---------- */
+let X = null; // laufende Sitzung
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function startSession(cards, opts = {}){
+  const S = sel(); let c = [...cards];
+  if (S.order === 'zufall') shuffle(c);
+  else if (S.order === 'schwer') c.sort((a, b) => (st(a.id).b - st(b.id).b) || (st(b.id).w - st(a.id).w) || Math.random() - .5);
+  if (S.n && !opts.all) c = c.slice(0, S.n);
+  X = {ids: c.map(x => x.id), i: 0, mode: opts.mode || S.mode, ok: 0, bad: [], seen: 0, total: c.length, flip: false, ans: null, opts: null};
+  snap(); location.hash = 'abfrage'; if (location.hash === '#abfrage') vSession();
+}
+const byId = id => ALL.find(c => c.id === id);
+function rate(c, g){
+  const s = Object.assign({b:0, r:0, w:0}, P.cards[c.id]);
+  if (g === 2) { s.b = Math.min(5, s.b + 1); s.r++; } else if (g === 1) { s.b = Math.max(1, s.b); } else { s.b = 0; s.w++; }
+  s.t = Date.now(); P.cards[c.id] = s; save();
+}
+function face(c, back){
+  const ro = (P.romaji !== false) && X.mode !== 'pruefung';
+  const lid = `<span class="lid">${esc(c.set.startsWith('L00') ? (c.set === 'L00a' ? 'Hiragana' : 'Katakana') : 'Lektion ' + (+c.set.slice(1)))}</span>`;
+  const sp = X.mode !== 'pruefung' ? spk(c.say) : '';
+  if (!back) {
+    if (c.t === 'kana') return `${lid}${sp}<div class="ask">Wie liest man das?</div><div class="q kana">${esc(c.q)}</div>`;
+    if (c.t === 'kanar') return `${lid}<div class="ask">Schreib das Zeichen (${c.set === 'L00a' ? 'Hiragana' : 'Katakana'})</div><div class="q de">${esc(c.q)}</div>`;
+    if (c.t === 'bed') return `${lid}${sp}<div class="ask">Was bedeutet das?</div><div class="q">${esc(c.q)}</div>${ro && c.v.r ? `<div class="ro">${esc(c.v.r)}</div>` : ''}`;
+    if (c.t === 'rueck') return `${lid}<div class="ask">Wie heißt das auf Japanisch?</div><div class="q de">${esc(c.q)}</div><div class="a2">${esc(WA[c.wa] || c.wa)}</div>`;
+    if (c.t === 'sf') return `${lid}${sp}<div class="ask">Sonderform</div><div class="q">${esc(c.q)}</div><div class="a2">${esc(c.form)} → ?</div>`;
+  }
+  const v = c.v;
+  if (c.t === 'kana') return `${lid}${sp}<div class="q de">${esc(c.a)}</div>${c.k.hint ? `<div class="a2">${esc(c.k.hint)}</div>` : ''}${c.k.ex ? `<div class="a2">${esc(c.k.ex)}</div>` : ''}`;
+  if (c.t === 'kanar') return `${lid}${sp}<div class="q kana">${esc(c.a)}</div>${c.k.hint ? `<div class="a2">${esc(c.k.hint)}</div>` : ''}`;
+  const info = [WA[v.wa] || v.wa, v.wa === 'V' ? VG[v.info.split(' ')[0]] : v.info].filter(Boolean).join(' · ');
+  if (c.t === 'bed') return `${lid}${sp}<div class="q de">${esc(c.a)}</div><div class="a2">${esc(info)}</div>${v.sf ? `<div class="a2">Sonderform: ${esc(v.sf)}</div>` : ''}`;
+  if (c.t === 'rueck') return `${lid}${sp}<div class="q">${esc(c.a)}</div>${ro && v.r ? `<div class="ro">${esc(v.r)}</div>` : ''}${v.k && v.k !== v.kana ? `<div class="kj">Kanji (ab Lektion 6): ${esc(v.k)}</div>` : ''}`;
+  return `${lid}${sp}<div class="q">${esc(c.a)}</div><div class="a2">${esc(c.q)} · ${esc(c.form)}</div>`;
+}
+function mcOptions(c){
+  const same = ALL.filter(x => x.t === c.t && x.a !== c.a && (c.k ? x.k && (x.k.g === 'kombi') === (c.k.g === 'kombi') : true));
+  const near = shuffle(same.filter(x => x.set === c.set)), far = shuffle(same.filter(x => x.set !== c.set));
+  const picks = []; for (const x of [...near, ...far]) { if (!picks.includes(x.a)) picks.push(x.a); if (picks.length === 3) break; }
+  return shuffle([c.a, ...picks]);
+}
+function vSession(){
+  if (!X) { location.hash = 'karten'; return; }
+  setNav('karten', X.mode === 'pruefung' ? 'Prüfung' : X.mode === 'abfrage' ? 'Abfrage' : 'Lernen', '#karten');
+  if (X.i >= X.ids.length) return vResult();
+  const c = byId(X.ids[X.i]); if (!c) { X.i++; return vSession(); }
+  const pc = Math.round(X.i / X.ids.length * 100);
+  let ctl = '';
+  const jpAns = ['kanar','rueck','sf'].includes(c.t);
+  if (X.mode === 'lernen') {
+    ctl = X.flip ? `<div class="rate"><button class="r0" data-r="0">Nicht gewusst</button><button class="r1" data-r="1">Fast</button><button class="r2" data-r="2">Gewusst</button></div>`
+      : `<div class="next"><button class="btn ai" id="flip">Umdrehen</button></div>`;
+  } else {
+    if (!X.opts) X.opts = mcOptions(c);
+    ctl = `<div class="mc">${X.opts.map((o, i) => `<button class="${jpAns?'jp':''} ${X.ans !== null ? (o === c.a ? 'ok' : o === X.ans ? 'no' : '') : ''}" data-o="${i}" ${X.ans !== null ? 'disabled' : ''}><span class="k">${i+1}</span>${esc(o)}</button>`).join('')}</div>
+      ${X.ans !== null ? `<div class="next"><button class="btn pri" id="nx">Weiter</button></div>` : ''}`;
+  }
+  const showBack = X.mode === 'lernen' ? X.flip : (X.ans !== null && X.mode !== 'pruefung');
+  view.innerHTML = `<div class="wrap"><div class="sess">
+    <div class="prog"><span>${X.i + 1} / ${X.ids.length}</span><div class="bar"><i style="width:${pc}%"></i></div><span>${X.ok} richtig</span></div>
+    <div class="fc ${showBack ? 'flip' : ''}" id="fc"><div class="in"><div class="face f">${face(c)}${X.mode === 'lernen' && !X.flip ? '<span class="tap">Tippen zum Umdrehen</span>' : ''}</div><div class="face b">${face(c, true)}</div></div></div>
+    ${ctl}</div></div>`;
+  const flip = () => { if (X.mode === 'lernen' && !X.flip) { X.flip = true; snap(); vSession(); } };
+  $('#fc').onclick = e => { if (!e.target.closest('.spk')) flip(); };
+  if ($('#flip')) $('#flip').onclick = flip;
+  view.querySelectorAll('[data-r]').forEach(b => b.onclick = () => answerLearn(c, +b.dataset.r));
+  view.querySelectorAll('[data-o]').forEach(b => b.onclick = () => answerMc(c, X.opts[+b.dataset.o]));
+  if ($('#nx')) { $('#nx').onclick = nextCard; $('#nx').focus({preventScroll:true}); }
+}
+function answerLearn(c, g){
+  rate(c, g);
+  if (g === 2) X.ok++; else { X.bad.includes(c.id) || X.bad.push(c.id); X.ids.splice(Math.min(X.ids.length, X.i + 4), 0, c.id); }
+  X.i++; X.flip = false; snap(); vSession();
+}
+function answerMc(c, o){
+  X.ans = o; const right = o === c.a;
+  rate(c, right ? 2 : 0);
+  if (right) X.ok++; else { X.bad.includes(c.id) || X.bad.push(c.id); if (X.mode === 'abfrage') X.ids.splice(Math.min(X.ids.length, X.i + 4), 0, c.id); }
+  snap(); vSession();
+}
+function nextCard(){ X.i++; X.ans = null; X.opts = null; snap(); vSession(); }
+function vResult(){
+  const exam = X.mode === 'pruefung', n = exam ? X.ids.length : X.total;
+  const pc = Math.round((exam ? X.ok / n : (n - X.bad.length) / n) * 100);
+  const bad = X.bad.map(byId).filter(Boolean);
+  view.innerHTML = `<div class="wrap"><div class="res"><div class="pc ${pc >= 80 ? 'good' : ''}">${pc} %</div>
+    <p>${exam ? `${X.ok} von ${n} richtig` : `${n - bad.length} von ${n} Karten auf Anhieb gewusst`}</p>
+    <div class="btns">${bad.length ? `<button class="btn pri" id="again">Fehler üben (${bad.length})</button>` : ''}<button class="btn ai" id="new">Neue Runde, gleiche Auswahl</button><a class="btn" href="#karten">Auswahl ändern</a></div>
+    ${bad.length ? `<ul class="wrong">${bad.map(c => `<li><b>${esc(c.q)}</b><span>${esc(c.a)}</span></li>`).join('')}</ul>` : ''}</div></div>`;
+  const mode = X.mode;
+  if ($('#again')) $('#again').onclick = () => startSession(bad, {all: true, mode: mode === 'pruefung' ? 'lernen' : mode});
+  $('#new').onclick = () => startSession(pool());
+}
+
+/* ---------- Router ---------- */
+function route(){
+  const h = location.hash.slice(1); let m;
+  if (X && h !== 'abfrage' && X.i < X.ids.length && X.i > 0) {} // Sitzung bleibt erhalten
+  if (!h || h === 'start') vStart();
+  else if (m = h.match(/^l-(L\w+?)(?:-(voc|\d+))?$/)) vLesson(m[1], m[2]);
+  else if (m = h.match(/^g-(G\d+)$/)) vGrammar(m[1]);
+  else if (h === 'grammatik') vGrammarList();
+  else if (m = h.match(/^karten(?:-(L\w+))?$/)) vCards(m[1]);
+  else if (h === 'abfrage') vSession();
+  else vStart();
+}
+function render(){ route(); }
+addEventListener('hashchange', () => { route(); if (!/^#l-/.test(location.hash) || true) window.scrollTo(0, 0); });
+
+/* Klicks: Vorlesen, Kana-Details, Checkboxen */
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-say]'); if (s) { e.stopPropagation(); say(s.dataset.say, s.classList.contains('spk') ? s : null); return; }
+  const k = e.target.closest('[data-kana]'); if (k) kanaDialog(k.dataset.kana);
+}, true);
+document.addEventListener('change', e => { const c = e.target.closest('[data-ck]'); if (c) { P.checks[c.dataset.ck] = c.checked; save(); } });
+document.addEventListener('keydown', e => {
+  if (location.hash !== '#abfrage' || !X || e.target.closest('input,select,textarea')) return;
+  if (X.mode === 'lernen') { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc')?.click(); } else if (X.flip && '123'.includes(e.key)) view.querySelector(`[data-r="${+e.key-1}"]`)?.click(); }
+  else if (X.ans === null && '1234'.includes(e.key)) view.querySelector(`[data-o="${+e.key-1}"]`)?.click();
+  else if (X.ans !== null && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('#nx')?.click(); }
+});
+
+/* Sitzung über ein Update hinweg behalten */
+function snap(){ window.claude?.hot?.snapshot?.(() => ({X, hash: location.hash})); }
+const boot = d => { if (d && d.X) X = d.X; route(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

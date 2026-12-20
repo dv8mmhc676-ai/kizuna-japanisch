@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Kizuna Japanisch</title>
+<meta name="claude:search" content="Eine Japanisch-Lern-App mit Lektionen, Vokabellisten, Grammatikseiten und Karteikarten. Man liest Dialoge mit Romaji, übt Hiragana und Katakana und fragt Vokabeln einzelner oder mehrerer Lektionen ab, im Lern-, Abfrage- oder Prüfungsmodus. Indigoblaue Nachtszene mit Lagerhaus und Sternen, Kana in großer Schreibschrift. Ähnlich einem Lehrbuch mit Vokabeltrainer.">
+<script>window.PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Kizuna">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14264a">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Shippori+Mincho:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf6,#0d1322);--card:light-dark(#ffffff,#161e33);--ink:light-dark(#1a1d29,#eceef5);--mute:light-dark(#5d6275,#a2a9bf);
+--ai:light-dark(#1d3461,#7f9fe0);--ai-d:#14264a;--shu:light-dark(#d8432a,#ff7559);--line:light-dark(#e3e1da,#28324d);--soft:light-dark(#eef1f8,#1b2540);
+--ok:light-dark(#2f7d4f,#6fd19a);--bad:light-dark(#c23a2a,#ff8a76);--gold:light-dark(#a8741a,#e6b55a);
+--jp:"Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;--min:"Shippori Mincho","Hiragino Mincho ProN",serif;--brush:"Klee One","Hiragino Maru Gothic ProN",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--jp);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ai)}
+:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.scroll{overflow-x:auto}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .back{border:0;background:none;width:44px;height:44px;margin-left:-10px;border-radius:12px;display:grid;place-items:center}
+header.top .back[hidden]{display:none}
+header.top h1{font:700 17px/1.2 var(--jp);margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);min-height:44px;border:0;background:none;padding:0 4px}
+.tog i{width:40px;height:24px;border-radius:12px;background:var(--line);position:relative;transition:.2s}
+.tog i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px #0003}
+.tog[aria-pressed=true] i{background:var(--ai)}
+.tog[aria-pressed=true] i::after{left:19px}
+main{padding:0 0 calc(84px + env(safe-area-inset-bottom))}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;text-decoration:none;color:var(--mute);font-size:12px;min-height:56px}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a.on{color:var(--shu)}
+/* Start */
+.hero{position:relative;background:linear-gradient(#0f1d3d,#25427a 70%,#3a5a92);color:#fff;overflow:hidden}
+.hero svg.scene{display:block;width:100%;height:auto;height:clamp(300px,46vh,420px)}
+.hero .txt{position:absolute;left:0;right:0;top:0;padding:22px max(20px,env(safe-area-inset-left));max-width:760px;margin:0 auto}
+.hero .kz{font:800 clamp(44px,11vw,72px)/1 var(--min);letter-spacing:.04em}
+.hero .sub{font:500 16px/1.4 var(--jp);opacity:.9;margin-top:8px;max-width:22em}
+.cont{margin:-34px auto 0;position:relative}
+.cont a{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:16px 18px;text-decoration:none;color:var(--ink);box-shadow:0 10px 30px #0b163033;border:1px solid var(--line)}
+.cont .big{font:800 30px/1 var(--min);color:var(--shu);width:56px;text-align:center}
+.cont small{color:var(--mute);display:block;font-size:13px}
+.cont b{font-size:17px}
+h2.sec{font:700 14px/1 var(--jp);color:var(--mute);margin:30px 0 12px}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:27px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl li a{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;text-decoration:none;color:var(--ink)}
+.tl .dot{position:relative;width:56px;height:56px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;font:800 22px/1 var(--min);color:var(--ai)}
+.tl .dot.k{font-family:var(--brush)}
+.tl .t1{font-weight:700;font-size:16.5px;line-height:1.3}
+.tl .t2{color:var(--mute);font-size:13.5px}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:3px}
+/* Lektion */
+.lhead{background:var(--ai-d);color:#fff;padding:22px 0 0}
+.lhead .wrap>small{opacity:.75;font-size:13px}
+.lhead h2{font:800 clamp(28px,7vw,42px)/1.1 var(--min);margin:4px 0 6px}
+.lhead .de{font-size:17px;opacity:.9}
+.lhead .meta{font-size:13.5px;opacity:.8;margin:12px 0 0;line-height:1.5}
+.lhead .meta a{color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:16px 0 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:0;background:#ffffff1f;color:#fff;border-radius:12px 12px 0 0;padding:10px 14px;min-height:44px;font-size:14.5px;font-weight:500}
+.chips button.on{background:var(--bg);color:var(--ink);font-weight:700}
+article{padding:18px 0 10px}
+article h3{font:700 19px/1.3 var(--jp);margin:24px 0 8px}
+article h4{font:700 16px/1.3 var(--jp);margin:18px 0 6px}
+article p{margin:0 0 14px}
+article .ln{display:block}
+article .ro{display:block;color:var(--mute);font-style:italic;font-size:14.5px}
+body:not(.romaji) .ro{display:none}
+article .sd{display:block;color:var(--gold);font-style:italic;font-size:14.5px;margin:6px 0}
+blockquote{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:light-dark(#fdeeea,#3a1f1c);border-left:4px solid var(--shu)}
+blockquote p:last-child{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:0 0 14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+ul.ck{list-style:none;padding:0}
+ul.ck label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;min-height:44px}
+ul.ck input{width:22px;height:22px;margin-top:2px;accent-color:var(--ok);flex:none}
+.dl{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;margin:10px 0}
+.dl .who{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 var(--jp);color:#fff;background:var(--c,#556)}
+.dl .bub{background:var(--card);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:start}
+.dl .jp{font-size:18px;line-height:1.55}
+.dl .ro{grid-column:1}
+.spk{border:0;background:var(--soft);color:var(--ai);width:36px;height:36px;border-radius:50%;display:none;place-items:center;flex:none}
+.tts .spk{display:grid}
+.spk svg{width:18px;height:18px}
+.spk.on{background:var(--shu);color:#fff}
+details.sol{margin:-6px 0 16px}
+details.sol summary{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;background:var(--soft);color:var(--ai);font-size:14px;font-weight:700;cursor:pointer;list-style:none}
+details.sol summary::-webkit-details-marker{display:none}
+details.sol div{margin-top:8px;padding:12px 14px;border-radius:12px;border:1px dashed var(--ok);font-size:15.5px}
+.exn{display:block;font-weight:700;color:var(--ai)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin:28px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--shu);border-color:var(--shu);color:#fff}
+.btn.ai{background:var(--ai);border-color:var(--ai);color:light-dark(#fff,#0d1322)}
+.btn[disabled]{opacity:.4}
+/* Vokabeln & Kana */
+.voc{list-style:none;margin:0 0 20px;padding:0;border-top:1px solid var(--line)}
+.voc li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.voc .jp{font-size:20px;font-weight:500}
+.voc .kj{color:var(--mute);opacity:.6;font-size:13px;margin-left:8px}
+.voc .de{grid-column:1}
+.voc .tag{font-size:12.5px;color:var(--mute)}
+.voc .sf{grid-column:1;font-size:13.5px;color:var(--shu)}
+.voc .spk{grid-row:1/span 3;grid-column:2;align-self:center}
+.kgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0 18px}
+.kgrid button{aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px}
+.kgrid b{font:600 clamp(26px,7vw,36px)/1.1 var(--brush)}
+.kgrid small{color:var(--mute);font-size:13px}
+.kgrid .m3 b{color:var(--ok)}
+.kgrid .gap{visibility:hidden}
+.kgrid.sm{grid-template-columns:repeat(5,minmax(0,1fr))}
+.kgrid.sm b{font-size:clamp(20px,5.5vw,28px)}
+dialog{border:0;border-radius:22px;padding:0;background:var(--card);color:var(--ink);width:min(92vw,420px);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0b1220aa}
+.kd{padding:24px;text-align:center}
+.kd .c{font:600 110px/1.1 var(--brush);color:var(--ai)}
+.kd .r{font-size:24px;font-weight:700}
+.kd p{text-align:left;margin:14px 0 0;font-size:15.5px}
+.kd .row{display:flex;gap:10px;justify-content:center;margin-top:18px}
+/* Karten */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.panel h3{margin:0 0 10px;font:700 16px/1.3 var(--jp)}
+.panel .hint{color:var(--mute);font-size:13.5px;margin:-4px 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;user-select:none}
+.opt[aria-pressed=true]{border-color:var(--ai);background:var(--ai);color:light-dark(#fff,#0d1322)}
+.opt .n{font-size:12.5px;opacity:.75}
+.lsel{display:grid;gap:8px}
+.lrow{border:1.5px solid var(--line);border-radius:14px;padding:6px 6px 6px 12px;background:var(--bg)}
+.lrow.on{border-color:var(--ai)}
+.lrow>label{display:flex;align-items:center;gap:12px;min-height:44px}
+.lrow input{width:22px;height:22px;accent-color:var(--ai);flex:none}
+.lrow .lt{flex:1;line-height:1.3}
+.lrow .lt small{display:block;color:var(--mute);font-size:13px}
+.lrow .opts{padding:4px 0 6px 34px}
+.lrow .opts .opt{min-height:38px;padding:0 11px;font-size:14px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.go{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));padding:10px 0;background:linear-gradient(transparent,var(--bg) 30%)}
+.go .btn{width:100%;font-size:17px;min-height:54px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font:800 28px/1.1 var(--min)}
+.stat small{color:var(--mute);font-size:13px}
+/* Sitzung */
+.sess{display:flex;flex-direction:column;min-height:calc(100dvh - 140px - env(safe-area-inset-bottom) - env(safe-area-inset-top));padding-top:12px}
+.prog{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--mute)}
+.prog .bar{flex:1;margin:0;height:8px}
+.prog .bar i{background:var(--shu)}
+.fc{flex:1;margin:14px 0;perspective:1200px;min-height:300px;display:flex}
+.fc .in{position:relative;flex:1;transition:transform .45s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 34px #0b16301f;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.face.b{transform:rotateY(180deg);background:light-dark(#f4f6fc,#1a2440)}
+.face .q{font:600 clamp(32px,10vw,54px)/1.25 var(--brush);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.face .q.de{font:700 clamp(24px,7vw,34px)/1.3 var(--jp)}
+.face .q.kana{font-size:clamp(90px,30vw,150px);line-height:1;color:var(--ai)}
+.face .ask{color:var(--mute);font-size:14px;margin-bottom:12px}
+.face .ro{color:var(--mute);font-style:italic;font-size:17px;margin-top:6px}
+.face .a2{font-size:15px;color:var(--mute);margin-top:12px;line-height:1.5}
+.face .kj{font-size:14px;color:var(--mute);opacity:.7;margin-top:6px}
+.face .tap{position:absolute;bottom:14px;font-size:13px;color:var(--mute)}
+.face .spk{position:absolute;top:14px;right:14px;width:44px;height:44px}
+.face .lid{position:absolute;top:16px;left:18px;font-size:12.5px;color:var(--mute)}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rate button{min-height:58px;border-radius:16px;border:0;font-weight:700;font-size:15px;color:#fff}
+.rate .r0{background:var(--bad)}.rate .r1{background:var(--gold)}.rate .r2{background:var(--ok)}
+.mc{display:grid;gap:8px}
+.mc button{min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);font-size:18px;text-align:left;padding:8px 16px;display:flex;align-items:center;gap:12px}
+.mc button .k{flex:none;width:26px;height:26px;border-radius:8px;background:var(--soft);font-size:13px;display:grid;place-items:center;color:var(--mute)}
+.mc button.jp{font-family:var(--brush);font-size:21px}
+.mc button.ok{border-color:var(--ok);background:light-dark(#e6f4ec,#173526)}
+.mc button.no{border-color:var(--bad);background:light-dark(#fbe9e6,#3d1d19)}
+.next{margin-top:10px}
+.next .btn{width:100%}
+.res{text-align:center;padding:30px 0 10px}
+.res .pc{font:800 clamp(64px,20vw,110px)/1 var(--min);color:var(--ai)}
+.res .pc.good{color:var(--ok)}
+.res p{color:var(--mute);margin:8px 0 20px}
+.res .btns{display:grid;gap:10px;max-width:420px;margin:0 auto}
+.wrong{list-style:none;padding:0;margin:20px 0;text-align:left}
+.wrong li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wrong li b{font-weight:500;font-size:18px}
+.glist{list-style:none;padding:0;margin:0}
+.glist a{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.glist .g{width:56px;height:56px;border-radius:14px;background:light-dark(#fdeeea,#3a1f1c);color:var(--shu);display:grid;place-items:center;font:800 18px/1 var(--min)}
+.glist small{display:block;color:var(--mute);font-size:13.5px}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){table{font-size:14px}}
+</style>
+</head>
+<body class="romaji">
+<header class="top">
+  <button class="back" id="back" hidden aria-label="Zurück"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="ttl">Kizuna · Japanisch</h1>
+  <button class="tog" id="romaji" aria-pressed="true">Romaji <i></i></button>
+</header>
+<main id="view"><div class="wrap"><p class="empty">Lädt …</p></div></main>
+<nav class="tabs">
+  <a href="#start" id="n-start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg>Lektionen</a>
+  <a href="#karten" id="n-karten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Karteikarten</a>
+  <a href="#grammatik" id="n-grammatik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M7 7l-3 8a3 3 0 0 0 6 0zM17 7l-3 8a3 3 0 0 0 6 0z"/></svg>Grammatik</a>
+</nav>
+<dialog id="dlg"></dialog>
+<script id="data" type="application/json">{"lessons": [{"id": "L00a", "title": "Lektion 0a – ひらがな · Hiragana", "md": "# Lektion 0a – ひらがな · Hiragana\n\n**Ziel:** alle Hiragana lesen und schreiben · **Zeichenliste (= Karteikarten):** [03_vokabeln/kana/hiragana.md](../../03_vokabeln/kana/hiragana.md)\n**Schrift:** Romaji überall · **Arbeitsanweisungen:** Deutsch\n\n## 1. Einstieg\nJapanisch benutzt drei Schriften gleichzeitig: **Hiragana**, **Katakana** und **Kanji**. Hiragana sind die Grundschrift. Mit ihnen schreibt man Endungen, kleine Wörter wie Partikeln und jedes Wort, dessen Kanji man (noch) nicht kennt. Jedes Zeichen steht für eine **Silbe**, nicht für einen einzelnen Buchstaben: か = *ka*.\n\nGute Nachricht: Mit den 46 Hiragana kann man jedes japanische Wort schreiben. In Lektion 1–5 ist der ganze Lesetext in Kana geschrieben, so festigen sich die Zeichen nebenbei.\n\n🖼 *Bild: Hana zeigt Yui ein altes Kinder-Silbenbuch aus dem Lagerhaus*\n\n## 2. Zeichen (wie Vokabeln)\nAlle Zeichen stehen mit ID, Romaji, Beispielwort und Merkhilfe in [hiragana.md](../../03_vokabeln/kana/hiragana.md). Gelernt wird in **5 Paketen**, jedes einzeln als Karteikarten-Set abfragbar:\n\n| Paket | Zeichen |\n|---|---|\n| 1 | あ い う え お · か き く け こ |\n| 2 | さ し す せ そ · た ち つ て と |\n| 3 | な に ぬ ね の · は ひ ふ へ ほ |\n| 4 | ま み む め も · や ゆ よ · ら り る れ ろ |\n| 5 | わ を ん · Varianten (が, ぱ …) · Kombinationen (きゃ …) |\n\n**Empfehlung:** ein Paket pro Tag, am 6. Tag alles gemischt.\n\n## 3. Regeln (statt Grammatik)\n1. **Vokale** sind kurz und klar wie im Deutschen: a, i, u, e, o. Das *u* ist oft fast stumm: です ≈ *dess*.\n2. **Ausnahmen in der Lautung**: し *shi*, ち *chi*, つ *tsu*, ふ *fu* (zwischen f und h).\n3. **゛ (Dakuten)** macht den Laut weich: か *ka* → が *ga*, さ → ざ, た → だ, は *ha* → ば *ba*.\n4. **゜ (Handakuten)** nur bei der h-Reihe: は → ぱ *pa*.\n5. **Kleines ゃ ゅ ょ** verschmilzt mit dem Zeichen davor: き + ゃ = きゃ *kya* (eine Silbe!).\n6. **Kleines っ** verdoppelt den nächsten Konsonanten (kurze Pause): きって *kitte*.\n7. **Lange Vokale**: おばあさん *obāsan* (Oma) ≠ おばさん *obasan* (Tante). Die Länge verändert die Bedeutung!\n8. **Partikel-Ausnahmen**: は als Partikel = *wa*, へ als Partikel = *e*, を = *o*.\n9. **Strichfolge**: von oben nach unten, von links nach rechts (Animation in der App).\n\n## 4. Übungen\n**Ü1 – Lies die Zeichen laut und schreib die Romaji dazu.** (Paket 1–2)\nあ・き・う・こ・せ・し・た・つ・ち・と\n\n**Ü2 – Schreib die Hiragana.** (Paket 3–4)\nna · hi · fu · ho · me · yu · ri · ro · mu · yo\n\n**Ü3 – Welches Zeichen passt nicht in die Reihe?**\n1. か き く さ こ 2. ま み む め ね 3. ら り る れ よ\n\n**Ü4 – Verwechslungsgefahr! Schreib die Romaji.**\n1. さ / ち 2. ぬ / め 3. ね / れ / わ 4. る / ろ 5. は / ほ 6. い / り\n\n**Ü5 – Lies die Wörter und ordne die deutsche Bedeutung zu.**\nねこ・やま・ほし・つき・はな・みず — *Stern · Wasser · Katze · Mond · Berg · Blume*\n\n**Ü6 – Weich oder hart? Schreib die Romaji.** (Paket 5)\nが・ざ・だ・ば・ぱ・じ・ぶ・ぽ\n\n**Ü7 – Kurz oder lang? Lies laut und übersetze.**\n1. おばさん / おばあさん 2. ゆき / ゆうき (Schnee / Mut) 3. きて / きって (komm! / Briefmarke)\n\n**Ü8 – Silbenrätsel: Setz die Wörter zusammen.**\n1. し + す = ? (Sushi) 2. れ + き + し = ? 3. な + ら = ? 4. す + ず + り = ?\n\n**Ü9 – Lies die Namen aus unserer Story.**\nほしの ゆい・ほしの はな・たなか けん・なら・おおさか\n\n## 5. Lesetext – Wörter aus Hanas Haus\nLies laut. Die Wörter kommen in den nächsten Lektionen wieder.\n\n| Hiragana | Romaji | Deutsch |\n|---|---|---|\n| いえ | ie | Haus |\n| くら | kura | Lagerhaus |\n| にわ | niwa | Garten |\n| ねこ | neko | Katze |\n| はこ | hako | Kiste |\n| すずり | suzuri | Tuschereibstein |\n| れきし | rekishi | Geschichte |\n| ほし | hoshi | Stern |\n\n## 6. Story-Rahmen\nAm Abend ihrer Ankunft findet Yui in ihrem neuen Zimmer ein altes Kinder-Silbenbuch. „Damit habe ich schreiben gelernt\", sagt Hana, „und davor deine Uroma.\" Auf der letzten Seite steht in kindlicher Schrift: ほし. Stern.\n\n## 7. Das kann ich jetzt\n- [ ] alle 46 Hiragana lesen\n- [ ] Zeichen mit ゛ und ゜ lesen\n- [ ] kleine ゃ ゅ ょ っ und lange Vokale lesen\n- [ ] einfache Wörter in Hiragana schreiben\n\n## Lösungen\nÜ1: a · ki · u · ko · se · shi · ta · tsu · chi · to\nÜ2: な・ひ・ふ・ほ・め・ゆ・り・ろ・む・よ\nÜ3: 1. さ 2. ね 3. よ\nÜ4: 1. sa / chi 2. nu / me 3. ne / re / wa 4. ru / ro 5. ha / ho 6. i / ri\nÜ5: ねこ Katze · やま Berg · ほし Stern · つき Mond · はな Blume · みず Wasser\nÜ6: ga · za · da · ba · pa · ji · bu · po\nÜ7: 1. *obasan* Tante / *obāsan* Oma 2. *yuki* Schnee / *yūki* Mut 3. *kite* komm! / *kitte* Briefmarke\nÜ8: 1. すし 2. れきし 3. なら 4. すずり\nÜ9: Hoshino Yui · Hoshino Hana · Tanaka Ken · Nara · Ōsaka\n", "vocab": [], "tips": ""}, {"id": "L00b", "title": "Lektion 0b – カタカナ · Katakana", "md": "# Lektion 0b – カタカナ · Katakana\n\n**Ziel:** alle Katakana lesen und schreiben · **Zeichenliste (= Karteikarten):** [03_vokabeln/kana/katakana.md](../../03_vokabeln/kana/katakana.md)\n**Schrift:** Romaji überall · **Arbeitsanweisungen:** Deutsch · **Voraussetzung:** L00a\n\n## 1. Einstieg\nKatakana sind die zweite Silbenschrift. Sie haben **dieselben Laute** wie Hiragana, sehen aber eckiger aus. Man benutzt sie für:\n- **Fremdwörter**: コーヒー *kōhī* (Kaffee)\n- **ausländische Namen und Länder**: ドイツ *Doitsu* (Deutschland)\n- **Betonung**, ähnlich wie Fettdruck, und Lautmalerei\n\nJapanisch hat in seiner Geschichte viele Wörter aus anderen Sprachen übernommen. Die ältesten Lehnwörter in Katakana kamen im 16. Jahrhundert mit den Portugiesen: パン *pan* (Brot, von *pão*).\n\n🖼 *Bild: Ken mit einem Notizbuch voller Lehnwörter*\n\n## 2. Zeichen (wie Vokabeln)\nAlle Zeichen in [katakana.md](../../03_vokabeln/kana/katakana.md), **getrennt** von den Hiragana abfragbar, in denselben 5 Paketen wie L00a.\n\n**Gleich oder fast gleich wie Hiragana:** カ/か · キ/き · ヘ/へ · モ/も · ヤ/や · リ/り · セ/せ\n**Die vier Verwechsler:** シ *shi* · ツ *tsu* · ソ *so* · ン *n*\n- シ und ン: Striche **von unten** nach oben gezogen\n- ツ und ソ: Striche **von oben** nach unten gezogen\n\n## 3. Regeln (statt Grammatik)\n1. Alle Hiragana-Regeln gelten auch hier (゛ ゜, kleine ャ ュ ョ ッ).\n2. **Langer Vokal = Strich ー**: コーヒー *kōhī*, ケーキ *kēki*.\n3. **Zusatzkombinationen für fremde Laute**: ティ *ti* (パーティー Party), ファ *fa*, ウィ *wi*, ヴ *vu*.\n4. Fremdwörter werden an die japanischen Silben **angepasst**: Deutschland → ドイツ, Hamburger → ハンバーガー.\n\n## 4. Übungen\n**Ü1 – Schreib die Romaji.** (Paket 1–2)\nア・カ・ケ・サ・ス・タ・テ・ト・チ・コ\n\n**Ü2 – Schreib die Katakana.** (Paket 3–4)\nna · ni · no · ha · ho · ma · mi · ra · ru · ro\n\n**Ü3 – シ oder ツ? ソ oder ン? Schreib die Romaji.**\n1. シ 2. ツ 3. ソ 4. ン 5. スーツ 6. ソース\n\n**Ü4 – Hiragana ↔ Katakana: Schreib das passende Gegenstück.**\n1. か → ? 2. ね → ? 3. ト → ? 4. メ → ? 5. ほ → ?\n\n**Ü5 – Was ist das? Lies und übersetze.**\n1. コーヒー 2. テレビ 3. ホテル 4. カメラ 5. ケーキ 6. サッカー\n\n**Ü6 – Länder. Lies und übersetze.**\n1. ドイツ 2. アメリカ 3. フランス 4. イタリア 5. オーストリア\n\n**Ü7 – Schreib in Katakana.**\n1. *pan* (Brot) 2. *inku* (Tinte) 3. *mēru* (E-Mail) 4. *nōto* (Heft)\n\n**Ü8 – Schreib deinen Namen in Katakana.** (Tipp: Max → マックス)\n\n## 5. Lesetext – Kens Lehnwort-Sammlung\nKen sammelt Wörter, die mit der Geschichte nach Japan gekommen sind. Lies laut.\n\n| Katakana | Romaji | Deutsch | Herkunft |\n|---|---|---|---|\n| パン | pan | Brot | Portugiesisch, 16. Jh. |\n| カステラ | kasutera | Biskuitkuchen | Portugiesisch, 16. Jh. |\n| ガラス | garasu | Glas | Niederländisch, Edo-Zeit |\n| ビール | bīru | Bier | Niederländisch, Edo-Zeit |\n| コーヒー | kōhī | Kaffee | Niederländisch, Edo-Zeit |\n| カルテ | karute | Krankenakte | Deutsch (Karte), Meiji-Zeit |\n| アルバイト | arubaito | Nebenjob | Deutsch (Arbeit), Meiji-Zeit |\n| テレビ | terebi | Fernseher | Englisch, 20. Jh. |\n\n## 6. Story-Rahmen\nKen (Frau Tanakas Enkel, ab L03 dabei) zeigt Yui sein Notizbuch: „Jedes Wort ist ein Stück Geschichte. An パン sieht man, wann die Portugiesen kamen.\" Yui ahnt noch nicht, dass ihre eigene Familie dabei war.\n\n## 7. Das kann ich jetzt\n- [ ] alle 46 Katakana lesen\n- [ ] シ/ツ und ソ/ン unterscheiden\n- [ ] lange Vokale mit ー lesen\n- [ ] einfache Fremdwörter und meinen Namen in Katakana schreiben\n\n## Lösungen\nÜ1: a · ka · ke · sa · su · ta · te · to · chi · ko\nÜ2: ナ・ニ・ノ・ハ・ホ・マ・ミ・ラ・ル・ロ\nÜ3: 1. shi 2. tsu 3. so 4. n 5. sūtsu 6. sōsu\nÜ4: 1. カ 2. ネ 3. と 4. め 5. ホ\nÜ5: 1. Kaffee 2. Fernseher 3. Hotel 4. Kamera 5. Kuchen 6. Fußball\nÜ6: 1. Deutschland 2. Amerika 3. Frankreich 4. Italien 5. Österreich\nÜ7: 1. パン 2. インク 3. メール 4. ノート\nÜ8: individuell\n", "vocab": [], "tips": ""}, {"id": "L01", "title": "Lektion 01 – はじめまして · Ankunft in Nara", "md": "# Lektion 01 – はじめまして · Ankunft in Nara\n\n**Epoche:** Gegenwart (Reiwa) · **Figuren:** Yui, Hana, Tanaka-san · **Grammatik:** [G01](../../04_grammatik/kapitel/G01-wa-desu.md), [G02](../../04_grammatik/kapitel/G02-no.md) · **Vokabeln:** [L01](../../03_vokabeln/lektionen/L01.md)\n**Schrift:** nur Kana, Romaji unter jeder Zeile (siehe [Schrift-Progression](../../00_konzept/schrift-progression.md)) · **Kultur:** Phase A (deutscher Kasten)\n\n## 1. Einstieg\nYui Hoshino ist 16 und kommt aus Osaka. Für ein Jahr zieht sie zu ihrer Großmutter Hana nach **Nara**, der ersten dauerhaften Hauptstadt Japans. Hanas Haus ist alt, im Garten steht ein noch älteres Lagerhaus (*kura*). An ihrem ersten Tag lernt Yui die Nachbarin Frau Tanaka kennen.\n\n🖼 *Bild: Karte Japans mit Osaka und Nara · Yui mit Koffer vor Hanas Haus*\n\n## 2. Vokabeln\n→ [Vokabelliste L01](../../03_vokabeln/lektionen/L01.md) (23 Wörter, keine Kanji)\nSonderformen dieser Lektion: です → じゃありません; おばあちゃん (eigene Oma) ↔ おばあさん (fremde Oma)\n\n## 3. Grammatik\n> **G01 – A は B です**: „A ist B\". は wird *wa* gesprochen. Verneinung: じゃありません. Frage: + か.\n> わたしは がくせいです。 *Watashi wa gakusei desu.* → [Erklärseite](../../04_grammatik/kapitel/G01-wa-desu.md)\n\n> **G02 – の**: A の B = „As B\". ゆいの いえ *Yui no ie* = Yuis Haus. → [Erklärseite](../../04_grammatik/kapitel/G02-no.md)\n\n## 4. Übungen\n*(Arbeitsanweisungen auf Deutsch. Japanisch mit Romaji, wo neu.)*\n\n**Ü1 – Antworte einmal mit „ja\" und einmal mit „nein\".** (G01)\n1. ゆいさんは こうこうせいですか。 *Yui-san wa kōkōsei desu ka.*\n2. はなさんは せんせいですか。 *Hana-san wa sensei desu ka.*\n3. たなかさんは おおさかの ひとですか。 *Tanaka-san wa Ōsaka no hito desu ka.*\n\n**Ü2 – Setze の oder は ein.** (G01, G02)\n1. ゆい（ ）こうこうせいです。 2. はなさん（ ）いえ 3. たなかさんは はなさん（ ）ともだちです。\n\n**Ü3 – Ordne die Satzteile.**\n1. です / わたし / は / がくせい 2. の / おおさか / こうこうせい / です\n\n**Ü4 – Übersetze ins Deutsche.**\n1. はじめまして。ほしの ゆいです。 2. はなさんは ゆいの おばあちゃんです。\n\n**Ü5 – Übersetze ins Japanische (in Kana).**\n1. Ich bin Schülerin. 2. Frau Tanaka ist keine Lehrerin. 3. Ist das Hanas Haus?\n\n**Ü6 – Beantworte die Fragen zum Text.** (Story)\n1. ゆいさんは どこの こうこうせいですか。 *(どこ doko = wo)*\n2. たなかさんは だれですか。 *(だれ dare = wer)*\n\n**Ü7 – Stell Frau Tanaka vor, als wärst du Hana.** (3 Sätze, Story)\n\n**Ü8 – Stell dich selbst vor.** Name, Herkunft, Schüler/Student/…, よろしく おねがいします。\n\n**Ü9 – Lies die Namen und Orte.** (Kana-Training)\nほしの・はな・ゆい・たなか・なら・おおさか・とうきょう・ドイツ\n\n**Ü10 – Kultur.** Nara war ab 710 Hauptstadt. Was findet man dort bis heute? (→ Kulturinfo)\n\n## 5. Lesetext – ならの いえ\n\n（なら。ほしの はなさんの いえ。）\n*(Nara. Hoshino Hana-san no ie.)*\n\nゆい：おばあちゃん、こんにちは！\n*Obāchan, konnichiwa!*\n\nはな：ああ、ゆい。こんにちは。\n*Ā, Yui. Konnichiwa.*\n\nたなか：こんにちは。はなさんの まごさんですか。\n*Konnichiwa. Hana-san no mago-san desu ka.*\n\nゆい：はい。はじめまして。ほしの ゆいです。こうこうせいです。\n*Hai. Hajimemashite. Hoshino Yui desu. Kōkōsei desu.*\n\nたなか：たなかです。はなさんの ともだちです。よろしく おねがいします。\n*Tanaka desu. Hana-san no tomodachi desu. Yoroshiku onegaishimasu.*\n\nゆい：よろしく おねがいします。\n*Yoroshiku onegaishimasu.*\n\nたなか：ゆいさんは とうきょうの こうこうせいですか。\n*Yui-san wa Tōkyō no kōkōsei desu ka.*\n\nゆい：いいえ、とうきょうじゃありません。おおさかの こうこうせいです。\n*Iie, Tōkyō ja arimasen. Ōsaka no kōkōsei desu.*\n\nはな：たなかさんは せんせいです。れきしの せんせいです。\n*Tanaka-san wa sensei desu. Rekishi no sensei desu.*\n\nゆい：れきしの せんせいですか！\n*Rekishi no sensei desu ka!*\n\n*(Im Garten steht das alte Lagerhaus. Hana lächelt: „Das ist das Lagerhaus der Familie Hoshino.\" Was darin wohl liegt? → L02)*\n\n### Fußnoten\n- れきし *rekishi* – Geschichte (wird in L02 als Vokabel gelernt)\n- せんせい hier: Lehrerin im Ruhestand\n\n## 6. Kulturinfo – Nara, die erste feste Hauptstadt\nAb **710** war Nara (damals *Heijō-kyō*) Hauptstadt Japans. Die Stadt war nach dem Vorbild der chinesischen Hauptstadt Chang'an im Schachbrettmuster angelegt. Bis heute stehen dort der **Tōdai-ji** mit dem Großen Buddha (geweiht 752) und frei laufende **Hirsche** im Nara-Park, die als Boten der Götter galten. 794 zog der Hof nach Kyōto weiter. → [Epoche Asuka & Nara](../../01_story-themen/epochen/02-asuka-nara.md)\n\n🖼 *Bild: Karte „Wo liegt Nara?\" · Hirsche vor dem Tōdai-ji*\n\n## 7. Das kann ich jetzt\n- [ ] mich vorstellen (Name, Herkunft, Schüler)\n- [ ] sagen, was jemand ist und was nicht (です / じゃありません)\n- [ ] Ja/Nein-Fragen stellen und beantworten\n- [ ] Zugehörigkeit mit の ausdrücken\n- [ ] die Hiragana aus L00a in echten Sätzen lesen\n\n## Lösungen\nÜ2: 1. は 2. の 3. の\nÜ3: 1. わたしは がくせいです。 2. おおさかの こうこうせいです。\nÜ5: 1. わたしは がくせい（こうこうせい）です。 2. たなかさんは せんせいじゃありません。 3. はなさんの いえですか。\nÜ6: 1. おおさかの こうこうせいです。 2. はなさんの ともだちです。（れきしの せんせいです。）\n", "vocab": [{"id": "V01-001", "k": "私", "kana": "わたし", "r": "watashi", "de": "ich", "wa": "Pron", "info": "", "sf": ""}, {"id": "V01-002", "k": "", "kana": "～さん", "r": "-san", "de": "Herr/Frau (Anrede)", "wa": "Suffix", "info": "nie für sich selbst", "sf": ""}, {"id": "V01-003", "k": "学生", "kana": "がくせい", "r": "gakusei", "de": "Student; Schüler", "wa": "N", "info": "", "sf": ""}, {"id": "V01-004", "k": "高校生", "kana": "こうこうせい", "r": "kōkōsei", "de": "Oberschüler(in)", "wa": "N", "info": "", "sf": ""}, {"id": "V01-005", "k": "先生", "kana": "せんせい", "r": "sensei", "de": "Lehrer(in)", "wa": "N", "info": "auch als Anrede", "sf": ""}, {"id": "V01-006", "k": "友だち", "kana": "ともだち", "r": "tomodachi", "de": "Freund(in)", "wa": "N", "info": "", "sf": ""}, {"id": "V01-007", "k": "孫", "kana": "まご", "r": "mago", "de": "Enkel(in)", "wa": "N", "info": "fremde: まごさん", "sf": ""}, {"id": "V01-008", "k": "", "kana": "おばあちゃん", "r": "obāchan", "de": "Oma (eigene, vertraut)", "wa": "N", "info": "", "sf": "fremde/höflich: おばあさん"}, {"id": "V01-009", "k": "日本", "kana": "にほん", "r": "nihon", "de": "Japan", "wa": "N", "info": "", "sf": ""}, {"id": "V01-010", "k": "日本人", "kana": "にほんじん", "r": "nihonjin", "de": "Japaner(in)", "wa": "N", "info": "Land + 人 = Person aus", "sf": ""}, {"id": "V01-011", "k": "", "kana": "ドイツ", "r": "doitsu", "de": "Deutschland", "wa": "N", "info": "Katakana", "sf": ""}, {"id": "V01-012", "k": "", "kana": "ドイツじん", "r": "doitsujin", "de": "Deutsche(r)", "wa": "N", "info": "", "sf": ""}, {"id": "V01-013", "k": "人", "kana": "ひと", "r": "hito", "de": "Mensch; Person", "wa": "N", "info": "", "sf": ""}, {"id": "V01-014", "k": "家", "kana": "いえ", "r": "ie", "de": "Haus; Zuhause", "wa": "N", "info": "", "sf": ""}, {"id": "V01-015", "k": "奈良", "kana": "なら", "r": "nara", "de": "Nara (Stadt)", "wa": "N", "info": "Eigenname", "sf": ""}, {"id": "V01-016", "k": "東京", "kana": "とうきょう", "r": "tōkyō", "de": "Tōkyō", "wa": "N", "info": "Eigenname", "sf": ""}, {"id": "V01-017", "k": "大阪", "kana": "おおさか", "r": "ōsaka", "de": "Ōsaka", "wa": "N", "info": "Eigenname", "sf": ""}, {"id": "V01-018", "k": "", "kana": "です", "r": "desu", "de": "sein (ist/bin/sind)", "wa": "Kopula", "info": "→ G01", "sf": "Neg.: じゃありません"}, {"id": "V01-019", "k": "", "kana": "はい", "r": "hai", "de": "ja", "wa": "Ausdr", "info": "", "sf": ""}, {"id": "V01-020", "k": "", "kana": "いいえ", "r": "iie", "de": "nein", "wa": "Ausdr", "info": "", "sf": ""}, {"id": "V01-021", "k": "", "kana": "こんにちは", "r": "konnichiwa", "de": "Guten Tag; Hallo", "wa": "Ausdr", "info": "は = *wa*", "sf": ""}, {"id": "V01-022", "k": "", "kana": "はじめまして", "r": "hajimemashite", "de": "Freut mich (erstes Treffen)", "wa": "Ausdr", "info": "", "sf": ""}, {"id": "V01-023", "k": "", "kana": "よろしくおねがいします", "r": "yoroshiku onegaishimasu", "de": "Auf gute Bekanntschaft", "wa": "Ausdr", "info": "", "sf": ""}], "tips": "## Lerntipps / Eselsbrücken\n- ほし (Stern) + の (Feld, eigentlich 野) = Hoshino, „Sternenfeld\". Warum die Familie so heißt, erfährt man viel später.\n- せんせい = „früher geboren\": der Lehrer ist der, der vor dir geboren wurde.\n"}, {"id": "L02", "title": "Lektion 02 – くら · Das alte Lagerhaus", "md": "# Lektion 02 – くら · Das alte Lagerhaus\n\n**Epoche:** Gegenwart (Reiwa) · **Figuren:** Yui, Hana · **Grammatik:** [G03](../../04_grammatik/kapitel/G03-fragewoerter-mo.md), [G04](../../04_grammatik/kapitel/G04-kosoado.md) · **Vokabeln:** [L02](../../03_vokabeln/lektionen/L02.md)\n**Schrift:** nur Kana, Romaji unter jeder Zeile · **Kultur:** Phase A (deutscher Kasten)\n\n## 1. Einstieg\nAm nächsten Morgen zeigt Hana ihrer Enkelin den Garten. Hinten steht ein weißes Gebäude mit dicken Wänden und einer schweren Tür: das **Lagerhaus (くら)** der Familie. Hier liegt alles, was die Familie über Generationen aufbewahrt hat. Yui ist neugierig: Was ist das alles?\n\n🖼 *Bild: Weißes Lagerhaus mit schwarzen Ziegeln im Garten · Innenraum voller Kisten*\n\n## 2. Vokabeln\n→ [Vokabelliste L02](../../03_vokabeln/lektionen/L02.md) (27 Wörter, keine Kanji)\nSonderformen dieser Lektion: あそこ (nicht *あこ*); なん vor です; おじいちゃん ↔ おじいさん\n\n## 3. Grammatik\n> **G03 – なん / だれ / も**: Das Fragewort steht dort, wo die Antwort steht: これは **なん**ですか。— これは **かたな**です。 **も** = auch, ersetzt は: あれ**も** かたなです。 → [Erklärseite](../../04_grammatik/kapitel/G03-fragewoerter-mo.md)\n\n> **G04 – こそあど**: こ- = bei mir · そ- = bei dir · あ- = weit weg · ど- = welches?\n> これ / この ほん / ここ … → [Erklärseite](../../04_grammatik/kapitel/G04-kosoado.md)\n\n## 4. Übungen\n*(Arbeitsanweisungen auf Deutsch.)*\n\n**Ü1 – Was ist das? Frag und antworte.** (G03, G04)\nBeispiel: (Schwert, bei dir) → それは なんですか。— これは かたなです。\n1. (Foto, bei dir) 2. (Kimono, weit weg) 3. (Buch, bei mir)\n\n**Ü2 – これ oder この? それ oder その? あれ oder あの?** (G04)\n1. （ ）は しゃしんです。 2. （ ）しゃしんは だれですか。 3. （ ）はこは なんですか。 4. （ ）は きものです。\n\n**Ü3 – Ersetze は durch も.** (G03)\n1. はなさんは にほんじんです。たなかさん（ ）にほんじんです。\n2. これは ほんものじゃありません。あれ（ ）ほんものじゃありません。\n\n**Ü4 – Frag nach dem markierten Teil.** (G03)\n1. これは **かたな**です。 2. あの ひとは **たなかさん**です。 3. それは **ゆいの** ほんです。 4. くらは **あそこ**です。\n\n**Ü5 – Ordne die Satzteile.**\n1. なんですか / は / あれ 2. しゃしん / この / ですか / は / だれ\n\n**Ü6 – Übersetze ins Deutsche.**\n1. あの はこは なんですか。 2. これも ほしのけの かたなですか。\n\n**Ü7 – Übersetze ins Japanische (in Kana).**\n1. Was ist das dort drüben? 2. Wer ist auf diesem Foto? 3. Das ist auch kein echtes Schwert.\n\n**Ü8 – Richtig oder falsch? Korrigiere die falschen Sätze.** (Story)\n1. かたなは ほんものです。 2. あれは ゆいの きものです。 3. しゃしんは ゆいの おじいちゃんです。\n\n**Ü9 – Rollenspiel.** (Story) Du bist Yui im Lagerhaus. Zeig auf drei Dinge und frag Hana, was das ist. Dein Partner antwortet als Hana.\n\n**Ü10 – Kultur.** Warum bewahrte man Wertsachen in einem *kura* auf und nicht im Wohnhaus? (→ Kulturinfo)\n\n## 5. Lesetext – ほしのけの くら\n\n*(Im Garten.)*\n\nゆい：おばあちゃん、あれは なんですか。\n*Obāchan, are wa nan desu ka.*\n\nはな：あれは くらです。ほしのけの くらです。\n*Are wa kura desu. Hoshino-ke no kura desu.*\n\n*(Im Lagerhaus.)*\n\nゆい：わあ！ これは なんですか。\n*Wā! Kore wa nan desu ka.*\n\nはな：それは かたなです。\n*Sore wa katana desu.*\n\nゆい：かたな！ ほんものですか。\n*Katana! Honmono desu ka.*\n\nはな：いいえ、ほんものじゃありません。\n*Iie, honmono ja arimasen.*\n\nゆい：あれも かたなですか。\n*Are mo katana desu ka.*\n\nはな：いいえ、あれは きものです。わたしの おばあちゃんの きものです。\n*Iie, are wa kimono desu. Watashi no obāchan no kimono desu.*\n\nゆい：この しゃしんは だれですか。\n*Kono shashin wa dare desu ka.*\n\nはな：その しゃしん？ ゆいの おじいちゃんです。\n*Sono shashin? Yui no ojiichan desu.*\n\nゆい：おじいちゃん……。\n*Ojiichan …*\n\nゆい：おばあちゃん、あそこの はこは なんですか。\n*Obāchan, asoko no hako wa nan desu ka.*\n\nはな：どれですか。\n*Dore desu ka.*\n\nゆい：あれです。あの はこです。\n*Are desu. Ano hako desu.*\n\nはな：ああ、あれは……ほしのけの れきしです。\n*Ā, are wa … Hoshino-ke no rekishi desu.*\n\nゆい：れきし？ ほんですか。\n*Rekishi? Hon desu ka.*\n\nはな：いいえ、ほんじゃありません。\n*Iie, hon ja arimasen.*\n\n*(Hana will die Kiste öffnen, aber sie ist verschlossen. Und der Schlüssel? Nicht zu finden. → L03)*\n\n### Fußnoten\n- わたしの おばあちゃん: Hanas Großmutter, also Yuis Ururgroßmutter\n- Yuis Opa Kenji ist vor einigen Jahren gestorben (seine Geschichte kommt in Band 2).\n\n## 6. Kulturinfo – Das *kura*, der Tresor der Familie\nJapanische Häuser waren lange aus **Holz und Papier**. Ein Feuer konnte ganze Stadtviertel zerstören. Deshalb bauten wohlhabendere Familien ein **kura**: ein Lagerhaus mit dicken Lehmwänden, weißem Putz und schweren Türen. Darin lagen Reis, Kimonos, Dokumente, Geschirr und Familienschätze.\n\nDas berühmteste Lagerhaus Japans steht in **Nara**: das **Shōsōin** am Tōdai-ji, erbaut im 8. Jahrhundert. Es bewahrt bis heute rund 9.000 Schätze aus der Nara-Zeit auf, darunter Musikinstrumente, Spiegel und Schreibzeug. Ganz in der Nähe von Hanas Haus …\n\n🖼 *Bild: Shōsōin-Gebäude aus Holzbalken · Karte: Nara mit Tōdai-ji und Shōsōin*\n\n## 7. Das kann ich jetzt\n- [ ] fragen, was etwas ist und wer jemand ist\n- [ ] mit これ/それ/あれ und この/その/あの auf Dinge zeigen\n- [ ] fragen, wo etwas ist (どこ) und antworten (ここ/そこ/あそこ)\n- [ ] „auch\" mit も ausdrücken\n\n## Lösungen\nÜ1: 1. それは なんですか。— これは しゃしんです。 2. あれは なんですか。— あれは きものです。 3. これは なんですか。— それは ほんです。\nÜ2: 1. これ/それ/あれ 2. この/その/あの 3. この/その/あの 4. これ/それ/あれ (je nach Entfernung, Hauptsache: allein ↔ + Nomen richtig)\nÜ3: 1. も 2. も\nÜ4: 1. これは なんですか。 2. あの ひとは だれですか。 3. それは だれの ほんですか。 4. くらは どこですか。\nÜ5: 1. あれは なんですか。 2. この しゃしんは だれですか。\nÜ6: 1. Was ist die Kiste dort drüben? 2. Ist das auch ein Schwert der Familie Hoshino?\nÜ7: 1. あれは なんですか。 2. この しゃしんは だれですか。 3. これも ほんものの かたなじゃありません。（それも ほんものじゃありません。）\nÜ8: 1. falsch – かたなは ほんものじゃありません。 2. falsch – あれは はなさんの おばあちゃんの きものです。 3. richtig\n", "vocab": [{"id": "V02-001", "k": "蔵", "kana": "くら", "r": "kura", "de": "Lagerhaus (feuerfest)", "wa": "N", "info": "", "sf": ""}, {"id": "V02-002", "k": "", "kana": "これ", "r": "kore", "de": "dies (hier, bei mir)", "wa": "Pron", "info": "→ G04", "sf": ""}, {"id": "V02-003", "k": "", "kana": "それ", "r": "sore", "de": "das (da, bei dir)", "wa": "Pron", "info": "→ G04", "sf": ""}, {"id": "V02-004", "k": "", "kana": "あれ", "r": "are", "de": "das (dort drüben)", "wa": "Pron", "info": "→ G04", "sf": ""}, {"id": "V02-005", "k": "", "kana": "どれ", "r": "dore", "de": "welches?", "wa": "Pron", "info": "→ G04", "sf": ""}, {"id": "V02-006", "k": "", "kana": "この", "r": "kono", "de": "dieser/diese/dieses + Nomen", "wa": "Pron", "info": "nie allein", "sf": ""}, {"id": "V02-007", "k": "", "kana": "その", "r": "sono", "de": "der/die/das (da) + Nomen", "wa": "Pron", "info": "nie allein", "sf": ""}, {"id": "V02-008", "k": "", "kana": "あの", "r": "ano", "de": "der/die/das (dort) + Nomen", "wa": "Pron", "info": "nie allein", "sf": ""}, {"id": "V02-009", "k": "", "kana": "どの", "r": "dono", "de": "welcher? + Nomen", "wa": "Pron", "info": "nie allein", "sf": ""}, {"id": "V02-010", "k": "", "kana": "ここ", "r": "koko", "de": "hier", "wa": "Pron", "info": "→ G04", "sf": ""}, {"id": "V02-011", "k": "", "kana": "そこ", "r": "soko", "de": "da", "wa": "Pron", "info": "→ G04", "sf": ""}, {"id": "V02-012", "k": "", "kana": "あそこ", "r": "asoko", "de": "dort drüben", "wa": "Pron", "info": "⚠ nicht *あこ*", "sf": ""}, {"id": "V02-013", "k": "", "kana": "どこ", "r": "doko", "de": "wo?", "wa": "Pron", "info": "→ G04", "sf": ""}, {"id": "V02-014", "k": "何", "kana": "なん / なに", "r": "nan / nani", "de": "was?", "wa": "Pron", "info": "vor です: なん", "sf": ""}, {"id": "V02-015", "k": "誰", "kana": "だれ", "r": "dare", "de": "wer?", "wa": "Pron", "info": "", "sf": ""}, {"id": "V02-016", "k": "歴史", "kana": "れきし", "r": "rekishi", "de": "Geschichte", "wa": "N", "info": "", "sf": ""}, {"id": "V02-017", "k": "本", "kana": "ほん", "r": "hon", "de": "Buch", "wa": "N", "info": "", "sf": ""}, {"id": "V02-018", "k": "箱", "kana": "はこ", "r": "hako", "de": "Kiste; Schachtel", "wa": "N", "info": "", "sf": ""}, {"id": "V02-019", "k": "刀", "kana": "かたな", "r": "katana", "de": "Schwert", "wa": "N", "info": "", "sf": ""}, {"id": "V02-020", "k": "着物", "kana": "きもの", "r": "kimono", "de": "Kimono", "wa": "N", "info": "", "sf": ""}, {"id": "V02-021", "k": "写真", "kana": "しゃしん", "r": "shashin", "de": "Foto", "wa": "N", "info": "", "sf": ""}, {"id": "V02-022", "k": "本物", "kana": "ほんもの", "r": "honmono", "de": "echt; das Original", "wa": "N", "info": "", "sf": ""}, {"id": "V02-023", "k": "", "kana": "おじいちゃん", "r": "ojiichan", "de": "Opa (eigener, vertraut)", "wa": "N", "info": "", "sf": "fremder/höflich: おじいさん"}, {"id": "V02-024", "k": "～家", "kana": "～け", "r": "-ke", "de": "Familie … (nach Nachnamen)", "wa": "Suffix", "info": "ほしのけ = Familie Hoshino", "sf": ""}, {"id": "V02-025", "k": "", "kana": "ええ", "r": "ee", "de": "ja (locker)", "wa": "Ausdr", "info": "", "sf": ""}, {"id": "V02-026", "k": "", "kana": "そうです", "r": "sō desu", "de": "so ist es; genau", "wa": "Ausdr", "info": "", "sf": "Neg.: そうじゃありません"}, {"id": "V02-027", "k": "", "kana": "わあ", "r": "wā", "de": "wow", "wa": "Ausdr", "info": "", "sf": ""}], "tips": "## Lerntipps / Eselsbrücken\n- **こ / そ / あ / ど** = **hier bei mir / da bei dir / dort drüben / welches?** – das System gilt für alle Reihen (これ, この, ここ …).\n- これ steht **allein**, この braucht **immer ein Nomen**: これは ほんです。 / この ほんは …\n"}, {"id": "L03", "title": "Lektion 03 – すずり · Reibstein und Chronik", "md": "# Lektion 03 – すずり · Reibstein und Chronik\n\n**Epoche:** Gegenwart (Reiwa) · **Figuren:** Yui, Ken, Hana · **Grammatik:** [G05](../../04_grammatik/kapitel/G05-arimasu-imasu.md), [G06](../../04_grammatik/kapitel/G06-ni-position.md) · **Vokabeln:** [L03](../../03_vokabeln/lektionen/L03.md)\n**Schrift:** nur Kana, Romaji unter jeder Zeile · **Kultur:** Phase A (deutscher Kasten)\n\n## 1. Einstieg\nAm Nachmittag klingelt es: **Ken**, Frau Tanakas Enkel. Er geht in Nara auf die Oberschule, auf die Yui ab nächster Woche auch geht. Er ist skeptisch, ein bisschen vorlaut und liebt Geschichte. Yui erzählt ihm von der verschlossenen Kiste im Lagerhaus. Zusammen suchen sie den Schlüssel.\n\n🖼 *Bild: Ken am Gartentor, Schulrucksack, Notizbuch mit Lehnwörtern unterm Arm*\n\n## 2. Vokabeln\n→ [Vokabelliste L03](../../03_vokabeln/lektionen/L03.md) (24 Wörter, keine Kanji)\nSonderformen dieser Lektion: ある → einfache Verneinung ない (Karte schon jetzt, Grammatik in L13)\n\n## 3. Grammatik\n> **G05 – あります / います**: etwas ist da. Sachen → あります, Lebewesen → います. Neues mit **が**: ねこが います。 → [Erklärseite](../../04_grammatik/kapitel/G05-arimasu-imasu.md)\n\n> **G06 – Ort に**: **Ort に Sache が あります** / **Sache は Ort に あります**. Positionswörter mit の: はこの うえ (auf der Kiste). → [Erklärseite](../../04_grammatik/kapitel/G06-ni-position.md)\n\n## 4. Übungen\n*(Arbeitsanweisungen auf Deutsch.)*\n\n**Ü1 – あります oder います?** (G05)\n1. くらに はこが（ ）。 2. はこの うえに ねこが（ ）。 3. にわに けんくんが（ ）。 4. はこの なかに まきものが（ ）。\n\n**Ü2 – Wo ist die Katze? Schau aufs Bild und antworte.** (G06)\n🖼 *6 kleine Bilder: Katze auf / unter / in / vor / hinter / neben der Kiste*\nBeispiel: ねこは はこの うえに います。\n\n**Ü3 – Muster A: Beschreibe Hanas Lagerhaus.** (G06)\n(Kiste im Lagerhaus / Schwert neben der Kiste / Foto auf dem Tisch / Kimono hinter dem Tisch)\n\n**Ü4 – が oder は?** (G05, G06)\n1. くらに はこ（ ）あります。 2. かぎ（ ）どこに ありますか。 3. だれ（ ）いますか。 4. ねこ（ ）はこの うえに います。\n\n**Ü5 – Verbinde mit と.**\n1. すずり / ふで 2. すみ / まきもの / かぎ\n\n**Ü6 – Übersetze ins Deutsche.**\n1. つくえの したに なにが ありますか。 2. まきものに なまえが あります。\n\n**Ü7 – Übersetze ins Japanische (in Kana).**\n1. Im Garten ist ein Lagerhaus. 2. Wo ist der Schlüssel? – Unter der Kiste. 3. Hier ist keine Katze.\n\n**Ü8 – Fragen zum Text.** (Story)\n1. ねこは どこに いますか。 2. かぎは どこに ありますか。 3. はこの なかに なにが ありますか。\n\n**Ü9 – Suchbild.** (Story) Beschreibe das Bild vom Lagerhaus in 5 Sätzen. Dein Partner zeichnet mit.\n\n**Ü10 – Kultur.** Nenne die „vier Schätze des Studierzimmers\". Welche zwei davon hat Yui gefunden? (→ Kulturinfo, Text)\n\n## 5. Lesetext – はこの なか\n\nけん：こんにちは。たなか けんです。\n*Konnichiwa. Tanaka Ken desu.*\n\nゆい：あ、たなかさんの まごさんですか。はじめまして。ゆいです。\n*A, Tanaka-san no mago-san desu ka. Hajimemashite. Yui desu.*\n\nけん：ゆいさんも こうこうせいですか。\n*Yui-san mo kōkōsei desu ka.*\n\nゆい：ええ。……けんくん、くらに はこが あります。でも、かぎが ありません。\n*Ee. … Ken-kun, kura ni hako ga arimasu. Demo, kagi ga arimasen.*\n\nけん：かぎは どこに ありますか。\n*Kagi wa doko ni arimasu ka.*\n\nゆい：わかりません。\n*Wakarimasen.*\n\n*(Im Lagerhaus.)*\n\nけん：あっ、ねこが います！\n*A', neko ga imasu!*\n\nゆい：ねこ？ どこに いますか。\n*Neko? Doko ni imasu ka.*\n\nけん：あそこです。はこの うえに います。\n*Asoko desu. Hako no ue ni imasu.*\n\n*(Die Katze springt von der Kiste.)*\n\nゆい：あっ！ はこの したに かぎが あります！\n*A'! Hako no shita ni kagi ga arimasu!*\n\n*(Sie öffnen die Kiste.)*\n\nけん：はこの なかに なにが ありますか。\n*Hako no naka ni nani ga arimasu ka.*\n\nゆい：すずりと すみと ふでが あります。それから、まきものが あります。\n*Suzuri to sumi to fude ga arimasu. Sorekara, makimono ga arimasu.*\n\nけん：まきものに なまえが あります。「ほしのけの きろく」。\n*Makimono ni namae ga arimasu. \"Hoshino-ke no kiroku\".*\n\nゆい：ほしのけの きろく……？\n*Hoshino-ke no kiroku …?*\n\nはな：それは ほしのけの れきしです。\n*Sore wa Hoshino-ke no rekishi desu.*\n\nゆい：おばあちゃん！ この すずりは？\n*Obāchan! Kono suzuri wa?*\n\nはな：その すずりは ほんものです。\n*Sono suzuri wa honmono desu.*\n\n*(Hana zeigt Yui, wie man Tusche anreibt. Ken rollt die Schriftrolle auf. Die erste Seite ist so alt, dass die Schrift kaum zu lesen ist. Hana liest vor: „Vor langer, langer Zeit, als es in diesem Land noch keine Schrift gab …\" → L04)*\n\n### Fußnoten\n- 「ほしのけの きろく」: Der Titel ist viel jünger als die Rolle selbst. Warum, erfährt Yui erst in Band 2.\n- この すずりは？ = Und dieser Reibstein? (Satz ohne です, umgangssprachlich)\n\n## 6. Kulturinfo – Die vier Schätze des Studierzimmers\nWer in Ostasien schreiben wollte, brauchte vier Dinge, die „vier Schätze des Studierzimmers\": **Pinsel (ふで)**, **Tusche (すみ)**, **Papier** und **Reibstein (すずり)**. Die Tusche ist ein fester Stab aus Ruß und Leim. Man reibt ihn mit etwas Wasser auf dem Reibstein, bis flüssige schwarze Tusche entsteht.\n\nAlle vier kamen zusammen mit der Schrift aus **China** nach Japan. **Nara** ist seit Jahrhunderten ein Zentrum der Tuscheherstellung, bis heute.\n\n🖼 *Bild: Die vier Schätze nebeneinander · Hände, die Tusche anreiben*\n\n## 7. Das kann ich jetzt\n- [ ] sagen, dass etwas oder jemand da ist (あります / います)\n- [ ] sagen und fragen, wo etwas ist\n- [ ] Positionen beschreiben (auf, unter, in, vor, hinter, neben)\n- [ ] Dinge mit と aufzählen\n\n## Lösungen\nÜ1: 1. あります 2. います 3. います 4. あります\nÜ2: うえ / した / なか / まえ / うしろ / となり: ねこは はこの ＿＿に います。\nÜ3: くらに はこが あります。 はこの となりに かたなが あります。 つくえの うえに しゃしんが あります。 つくえの うしろに きものが あります。\nÜ4: 1. が 2. は 3. が 4. は\nÜ5: 1. すずりと ふで 2. すみと まきものと かぎ\nÜ6: 1. Was ist unter dem Tisch? 2. Auf der Schriftrolle steht ein Name. (wörtl.: Auf der Rolle gibt es einen Namen.)\nÜ7: 1. にわに くらが あります。 2. かぎは どこに ありますか。— はこの したです。（はこの したに あります。） 3. ここに ねこが いません。（ここには ねこが いません。）\nÜ8: 1. はこの うえに います。 2. はこの したに あります。 3. すずりと すみと ふでと まきものが あります。\n", "vocab": [{"id": "V03-001", "k": "ある", "kana": "ある", "r": "aru", "de": "da sein, existieren (Sachen, Pflanzen)", "wa": "V", "info": "u · in L03 nur als あります/ありません", "sf": "Neg. einfach: ない"}, {"id": "V03-002", "k": "いる", "kana": "いる", "r": "iru", "de": "da sein (Menschen, Tiere)", "wa": "V", "info": "ru · in L03 nur als います/いません", "sf": ""}, {"id": "V03-003", "k": "上", "kana": "うえ", "r": "ue", "de": "oben; auf", "wa": "N", "info": "Positionswort → G06", "sf": ""}, {"id": "V03-004", "k": "下", "kana": "した", "r": "shita", "de": "unten; unter", "wa": "N", "info": "Positionswort", "sf": ""}, {"id": "V03-005", "k": "中", "kana": "なか", "r": "naka", "de": "drinnen; in", "wa": "N", "info": "Positionswort", "sf": ""}, {"id": "V03-006", "k": "前", "kana": "まえ", "r": "mae", "de": "vorne; vor", "wa": "N", "info": "Positionswort", "sf": ""}, {"id": "V03-007", "k": "後ろ", "kana": "うしろ", "r": "ushiro", "de": "hinten; hinter", "wa": "N", "info": "Positionswort", "sf": ""}, {"id": "V03-008", "k": "隣", "kana": "となり", "r": "tonari", "de": "neben (direkt, gleiche Art)", "wa": "N", "info": "Positionswort", "sf": ""}, {"id": "V03-009", "k": "鍵", "kana": "かぎ", "r": "kagi", "de": "Schlüssel; Schloss", "wa": "N", "info": "", "sf": ""}, {"id": "V03-010", "k": "硯", "kana": "すずり", "r": "suzuri", "de": "Tuschereibstein", "wa": "N", "info": "", "sf": ""}, {"id": "V03-011", "k": "墨", "kana": "すみ", "r": "sumi", "de": "Tusche(stab)", "wa": "N", "info": "", "sf": ""}, {"id": "V03-012", "k": "筆", "kana": "ふで", "r": "fude", "de": "Pinsel", "wa": "N", "info": "", "sf": ""}, {"id": "V03-013", "k": "巻物", "kana": "まきもの", "r": "makimono", "de": "Schriftrolle", "wa": "N", "info": "", "sf": ""}, {"id": "V03-014", "k": "記録", "kana": "きろく", "r": "kiroku", "de": "Aufzeichnung; Chronik", "wa": "N", "info": "", "sf": ""}, {"id": "V03-015", "k": "名前", "kana": "なまえ", "r": "namae", "de": "Name", "wa": "N", "info": "", "sf": ""}, {"id": "V03-016", "k": "猫", "kana": "ねこ", "r": "neko", "de": "Katze", "wa": "N", "info": "", "sf": ""}, {"id": "V03-017", "k": "庭", "kana": "にわ", "r": "niwa", "de": "Garten", "wa": "N", "info": "", "sf": ""}, {"id": "V03-018", "k": "机", "kana": "つくえ", "r": "tsukue", "de": "Tisch; Schreibtisch", "wa": "N", "info": "", "sf": ""}, {"id": "V03-019", "k": "", "kana": "と", "r": "to", "de": "und (nur zwischen Nomen)", "wa": "Part", "info": "ほんと ふで", "sf": ""}, {"id": "V03-020", "k": "", "kana": "でも", "r": "demo", "de": "aber (am Satzanfang)", "wa": "Konj", "info": "", "sf": ""}, {"id": "V03-021", "k": "", "kana": "それから", "r": "sorekara", "de": "und dann; außerdem", "wa": "Konj", "info": "", "sf": ""}, {"id": "V03-022", "k": "", "kana": "あっ", "r": "a'", "de": "oh!; ah!", "wa": "Ausdr", "info": "", "sf": ""}, {"id": "V03-023", "k": "", "kana": "わかりません", "r": "wakarimasen", "de": "ich weiß nicht; verstehe nicht", "wa": "Ausdr", "info": "Verb kommt in L07", "sf": ""}, {"id": "V03-024", "k": "", "kana": "～くん", "r": "-kun", "de": "Anrede für Jungen", "wa": "Suffix", "info": "unter Freunden, Jüngeren", "sf": ""}], "tips": "## Lerntipps / Eselsbrücken\n- **いる** für alles, was **sich selbst bewegt** (Menschen, Tiere). **ある** für alles andere. Ein Fisch im Glas: います. Ein Roboter? Meist あります.\n- Positionswörter funktionieren wie Nomen: はこの **うえ** = „das Oben der Kiste\" = auf der Kiste.\n"}], "grammar": [{"id": "G01", "title": "G01 – Nominalsatz: A は B です", "md": "# G01 – Nominalsatz: A は B です\n\n**Lektion:** L01 · **Voraussetzung:** Kana (L00a)\n\n*Schrift: nur Kana (Kanji ab L06). In Buch/App Romaji unter jedem Beispiel einblendbar.*\n\n## Worum geht's?\nDer einfachste japanische Satz: „A ist B\". Damit stellt man sich vor und sagt, wer oder was etwas ist.\n\n## Bildung\n| | Form | Beispiel |\n|---|---|---|\n| bejaht | A は B です。 | わたしは ゆいです。 Ich bin Yui. |\n| verneint | A は B じゃありません。 | わたしは せんせいじゃありません。 Ich bin kein Lehrer. |\n| Frage | A は B ですか。 | ゆいさんは がくせいですか。 Bist du Schülerin, Yui? |\n\n- は ist die **Themenpartikel** und wird **wa** gesprochen (nicht *ha*).\n- です steht immer am Satzende.\n- Das Thema kann wegfallen, wenn klar ist, worum es geht: （わたしは）こうこうせいです。\n\n## Beispiele\n1. わたしは ほしの ゆいです。 – Ich bin Yui Hoshino.\n2. はなさんは ゆいの おばあちゃんです。 – Hana ist Yuis Oma.\n3. たなかさんは せんせいじゃありません。 – Frau Tanaka ist keine Lehrerin.\n4. ゆいさんは にほんじんですか。はい、にほんじんです。 – Bist du Japanerin? Ja.\n\n## Achtung\n- **Sonderform:** じゃありません ist Umgangssprache von ではありません (schriftlich/formell).\n- Kein Artikel, kein Plural: がくせい = „ein Schüler / der Schüler / Schüler\".\n- Man nennt sich selbst **nie** mit さん.\n\n## Vergleich mit dem Deutschen\nDas Verb steht am Ende (wie im deutschen Nebensatz). です ändert sich nicht nach Person: ich bin / du bist / er ist = です.\n\n## Extra-Übungen\n### Ü1 – Verneine\n1. わたしは せんせいです。 → …\n2. はなさんは がくせいです。 → …\n### Ü2 – Bilde Fragen und antworte\nゆい / こうこうせい / はい → ゆいさんは こうこうせいですか。はい、こうこうせいです。\n1. たなかさん / にほんじん / はい\n2. はなさん / がくせい / いいえ\n### Ü3 – Stell dich vor (3 Sätze)\n\n## Lösungen\nÜ1: 1. わたしは せんせいじゃありません。 2. はなさんは がくせいじゃありません。\nÜ2: 1. たなかさんは にほんじんですか。はい、にほんじんです。 2. はなさんは がくせいですか。いいえ、がくせいじゃありません。\n", "lesson": "L01"}, {"id": "G02", "title": "G02 – Partikel の (Zugehörigkeit)", "md": "# G02 – Partikel の (Zugehörigkeit)\n\n**Lektion:** L01 · **Voraussetzung:** G01\n\n## Worum geht's?\nの verbindet zwei Nomen: **A の B** = „B von A\", „As B\". Wie das deutsche Genitiv-s.\n\n## Bildung\n| Form | Beispiel | Deutsch |\n|---|---|---|\n| Besitz | ゆいの いえ | Yuis Haus |\n| Herkunft/Zugehörigkeit | おおさかの がくせい | Schüler aus Osaka |\n| Art | にほんの ほん | ein japanisches Buch |\n\n## Beispiele\n1. はなさんの いえです。 – Es ist Hanas Haus.\n2. ゆいは はなさんの まごです。 – Yui ist Hanas Enkelin.\n3. おおさかの こうこうせいです。 – Ich bin Schülerin (einer Oberschule) aus Osaka.\n4. たなかさんは はなさんの ともだちです。 – Frau Tanaka ist Hanas Freundin.\n\n## Achtung\n- Reihenfolge wie im Deutschen *„Yuis Haus\"*: Besitzer zuerst.\n- Mehrere の hintereinander gehen: おおさかの がっこうの がくせい.\n\n## Vergleich mit dem Deutschen\nDeutsch: „das Haus **der** Großmutter\" (Besitzer hinten möglich). Japanisch: Besitzer **immer** vorne.\n\n## Extra-Übungen\n### Ü1 – Übersetze\n1. Yuis Freundin 2. Hanas Haus 3. ein Lehrer aus Tōkyō\n### Ü2 – Setze の oder は ein\n1. ゆい（ ）はなさん（ ）まごです。\n\n## Lösungen\nÜ1: 1. ゆいの ともだち 2. はなさんの いえ 3. とうきょうの せんせい\nÜ2: は / の\n", "lesson": "L01"}, {"id": "G03", "title": "G03 – Fragewörter なん / だれ und Partikel も", "md": "# G03 – Fragewörter なん / だれ und Partikel も\n\n**Lektion:** L02 · **Voraussetzung:** G01, G02\n*Schrift: nur Kana (Kanji ab L06). Romaji in Buch/App einblendbar.*\n\n## Worum geht's?\n1. Mit **Fragewörtern** fragt man nach Dingen und Personen. Sie stehen dort, wo später die Antwort steht.\n2. **も** heißt „auch\" und ersetzt は (oder が).\n\n## Bildung\n| | Form | Beispiel |\n|---|---|---|\n| was? | A は なんですか。 | これは なんですか。 *Kore wa nan desu ka.* Was ist das? |\n| wer? | A は だれですか。 | あの ひとは だれですか。 Wer ist die Person dort? |\n| wessen? | だれの + Nomen | これは だれの ほんですか。 Wessen Buch ist das? |\n| auch | A **も** B です。 | あれ**も** かたなです。 Das dort ist auch ein Schwert. |\n| auch nicht | A **も** B じゃありません。 | わたし**も** せんせいじゃありません。 Ich bin auch kein Lehrer. |\n\n## Beispiele\n1. これは なんですか。それは かたなです。 – Was ist das? Das ist ein Schwert.\n2. この しゃしんは だれですか。ゆいの おじいちゃんです。 – Wer ist (auf) diesem Foto? Dein Opa.\n3. はなさんは にほんじんです。たなかさん**も** にほんじんです。 – Hana ist Japanerin. Frau Tanaka auch.\n4. これは ほんものですか。いいえ、それ**も** ほんものじゃありません。\n\n## Achtung\n- **なん** vor です, sonst meist **なに**. In L02 nur なんですか.\n- **Antwort-Satz**: Fragewort einfach durch die Antwort ersetzen, Satzbau bleibt gleich.\n- **も ersetzt は**: nie *は も* zusammen!\n- Fragesätze mit Fragewort antwortet man **nicht** mit はい / いいえ.\n\n## Vergleich mit dem Deutschen\nDeutsch stellt das Fragewort an den Anfang („**Was** ist das?\"). Japanisch lässt es an seinem Platz: „Das ist **was**?\" = これは なんですか。\n\n## Extra-Übungen\n### Ü1 – Frag nach dem markierten Teil.\n1. それは **かたな**です。 2. あの ひとは **たなかさん**です。 3. これは **はなさんの** しゃしんです。\n### Ü2 – „auch\": Bilde Sätze mit も.\n1. ゆいは こうこうせいです。（わたし） 2. これは ほんものじゃありません。（あれ）\n### Ü3 – Übersetze.\n1. Wer ist das? 2. Was ist das dort drüben? 3. Hana ist auch Japanerin.\n\n## Lösungen\nÜ1: 1. それは なんですか。 2. あの ひとは だれですか。 3. これは だれの しゃしんですか。\nÜ2: 1. わたしも こうこうせいです。 2. あれも ほんものじゃありません。\nÜ3: 1. だれですか。（この ひとは だれですか。） 2. あれは なんですか。 3. はなさんも にほんじんです。\n", "lesson": "L02"}, {"id": "G04", "title": "G04 – こそあど: これ / それ / あれ / どれ", "md": "# G04 – こそあど: これ / それ / あれ / どれ\n\n**Lektion:** L02 · **Voraussetzung:** G01, G03\n*Schrift: nur Kana. Romaji in Buch/App einblendbar.*\n\n## Worum geht's?\nJapanisch hat ein festes System für „dies / das / jenes / welches\". Die Wahl hängt davon ab, **wo die Sache ist, vom Sprecher und vom Hörer aus gesehen**.\n\n## Bildung\n| | こ- (bei mir) | そ- (bei dir) | あ- (weit weg von beiden) | ど- (Frage) |\n|---|---|---|---|---|\n| Sache (allein) | これ | それ | あれ | どれ |\n| + Nomen | この ほん | その ほん | あの ほん | どの ほん |\n| Ort | ここ | そこ | あそこ ⚠ | どこ |\n\n🖼 *Grafik: Yui und Hana im Lagerhaus, drei Zonen farbig markiert (こ / そ / あ)*\n\n## Beispiele\n1. これは しゃしんです。 – Das (hier, bei mir) ist ein Foto.\n2. それは かたなですか。 – Ist das (da, bei dir) ein Schwert?\n3. あの はこは なんですか。 – Was ist die Kiste dort drüben?\n4. くらは どこですか。あそこです。 – Wo ist das Lagerhaus? Dort drüben.\n5. どれですか。 – Welches (meinst du)?\n\n## Achtung\n- **これ / それ / あれ** stehen allein, **この / その / あの** brauchen **immer** ein Nomen danach: ✗ *このは ほんです* → ✓ これは ほんです / この ほんは …\n- **Sonderform:** あそこ (nicht *あこ*).\n- Antwort auf eine それ-Frage: meist mit これ (die Sache ist ja beim Antwortenden): それは なんですか。— これは すずりです。\n\n## Vergleich mit dem Deutschen\nDeutsch unterscheidet kaum („das hier / das da\"). Japanisch unterscheidet streng drei Entfernungen, das ist Pflicht.\n\n## Extra-Übungen\n### Ü1 – これ, それ oder あれ? (Bild: Yui hält eine Kiste, Hana hält ein Foto, das Schwert hängt weit weg an der Wand)\nYui sagt: 1. （ ）は はこです。 2. （ ）は しゃしんですか。 3. （ ）は かたなです。\n### Ü2 – これ oder この?\n1. （ ）は ほんです。 2. （ ）ほんは だれの ほんですか。\n### Ü3 – Frag nach dem Ort.\n1. くら 2. ゆいさんの いえ 3. かたな\n\n## Lösungen\nÜ1: 1. これ 2. それ 3. あれ\nÜ2: 1. これ 2. この\nÜ3: 1. くらは どこですか。 2. ゆいさんの いえは どこですか。 3. かたなは どこですか。\n", "lesson": "L02"}, {"id": "G05", "title": "G05 – あります / います (es gibt, da ist)", "md": "# G05 – あります / います (es gibt, da ist)\n\n**Lektion:** L03 · **Voraussetzung:** G01–G04\n*Schrift: nur Kana. Romaji in Buch/App einblendbar.*\n\n## Worum geht's?\nMit あります und います sagt man, dass etwas **da ist** oder **existiert** („es gibt\", „da ist\", „ich habe\").\n\n## Bildung\n| | Sachen, Pflanzen | Menschen, Tiere |\n|---|---|---|\n| Grundform (Vokabel) | ある | いる |\n| bejaht | あります | います |\n| verneint | ありません | いません |\n| Frage | ありますか | いますか |\n\nSatzbau: **(Ort に) Sache/Person が あります/います。**\nDas Neue steht mit **が**.\n\n## Beispiele\n1. はこが あります。 – Da ist eine Kiste.\n2. ねこが います。 – Da ist eine Katze.\n3. かぎが ありません。 – Es gibt keinen Schlüssel. / Der Schlüssel ist nicht da.\n4. だれが いますか。 – Wer ist da?\n5. なにが ありますか。 – Was gibt es? / Was ist da?\n\n## Achtung\n- **Belebt oder unbelebt?** Alles, was sich selbst bewegt → います. Pflanzen, Gegenstände, auch tote Tiere → あります.\n- **が statt は**: Wenn etwas **neu** erwähnt wird, steht が. Ist es schon bekannt und wird zum Thema, steht は (→ G06).\n- Nach Fragewörtern immer **が**: ✓ だれが いますか。 ✗ *だれは*\n- **Sonderform:** Die einfache Verneinung von ある ist ない (kommt in L13, jetzt schon auf der Karteikarte).\n\n## Vergleich mit dem Deutschen\nDeutsch: „**Es gibt** eine Kiste.\" Japanisch braucht kein „es\": はこが あります。 Auch „Ich habe einen Schlüssel\" sagt man oft so: かぎが あります。\n\n## Extra-Übungen\n### Ü1 – あります oder います?\n1. ねこが（ ）。 2. すずりが（ ）。 3. けんくんが（ ）。 4. しゃしんが（ ）。 5. いぬが（ ）。\n### Ü2 – Verneine.\n1. かぎが あります。 2. はなさんが います。\n### Ü3 – Frag nach dem markierten Teil.\n1. **ねこ**が います。 2. **まきもの**が あります。\n\n## Lösungen\nÜ1: 1. います 2. あります 3. います 4. あります 5. います\nÜ2: 1. かぎが ありません。 2. はなさんが いません。\nÜ3: 1. なにが いますか。 2. なにが ありますか。\n", "lesson": "L03"}, {"id": "G06", "title": "G06 – Ortsangabe mit に und Positionswörter", "md": "# G06 – Ortsangabe mit に und Positionswörter\n\n**Lektion:** L03 · **Voraussetzung:** G05\n*Schrift: nur Kana. Romaji in Buch/App einblendbar.*\n\n## Worum geht's?\n**に** markiert den **Ort**, an dem etwas ist. Mit **Positionswörtern** (oben, unten, in …) wird der Ort genauer.\n\n## Bildung\n**Muster A – Was ist wo?** (neue Sache)\n> **Ort に Sache が あります / Person が います。**\n> くらに はこが あります。 – Im Lagerhaus ist eine Kiste.\n\n**Muster B – Wo ist das?** (bekannte Sache als Thema)\n> **Sache は Ort に あります / Person は Ort に います。**\n> かぎは はこの したに あります。 – Der Schlüssel ist unter der Kiste.\n\n**Positionswörter:** **A の + Position**\n| うえ | した | なか | まえ | うしろ | となり |\n|---|---|---|---|---|---|\n| auf, über | unter | in | vor | hinter | neben |\n\nはこの うえ = auf der Kiste · くらの なか = im Lagerhaus · いえの まえ = vor dem Haus\n\n🖼 *Grafik: Kiste in der Mitte, Katze an allen sechs Positionen*\n\n## Beispiele\n1. つくえの うえに すずりが あります。 – Auf dem Tisch ist ein Reibstein.\n2. ねこは はこの うえに います。 – Die Katze ist auf der Kiste.\n3. にわに くらが あります。 – Im Garten ist ein Lagerhaus.\n4. くらの まえに けんくんが います。 – Vor dem Lagerhaus ist Ken.\n5. かぎは どこに ありますか。— はこの したに あります。\n\n## Achtung\n- **Muster A oder B?** Neues → Muster A mit が. Schon Bekanntes, nach dem man fragt → Muster B mit は.\n- **Kurzantwort mit です**: かぎは どこですか。— はこの したです。 (statt …に あります)\n- **と** verbindet Nomen: すずりと ふでが あります。 – Da sind ein Reibstein und ein Pinsel.\n\n## Vergleich mit dem Deutschen\nDeutsch: Präposition **vor** dem Nomen („**auf** der Kiste\"). Japanisch: Positionswort **hinter** dem Nomen, mit の verbunden: はこの **うえ**.\n\n## Extra-Übungen\n### Ü1 – Schau aufs Bild und beschreibe (Muster A).\n1. (Katze auf Tisch) 2. (Kiste im Lagerhaus) 3. (Ken vor dem Haus)\n### Ü2 – Antworte (Muster B).\n1. すずりは どこに ありますか。（はこの なか） 2. ねこは どこに いますか。（つくえの した）\n### Ü3 – に, が, は oder の?\n1. くら（ ）なか（ ）まきもの（ ）あります。 2. ねこ（ ）どこ（ ）いますか。\n\n## Lösungen\nÜ1: 1. つくえの うえに ねこが います。 2. くらの なかに はこが あります。 3. いえの まえに けんくんが います。\nÜ2: 1. はこの なかに あります。 2. つくえの したに います。\nÜ3: 1. の / に / が 2. は / に\n", "lesson": "L03"}], "kana": {"H": [{"id": "H-001", "c": "あ", "r": "a", "g": "1", "row": "a", "ex": "あめ – Regen", "hint": "„Ah!\" – ein Kreuz, darunter ein Knoten", "s": "H"}, {"id": "H-002", "c": "い", "r": "i", "g": "1", "row": "a", "ex": "いぬ – Hund", "hint": "Zwei Stäbchen nebeneinander: i-i", "s": "H"}, {"id": "H-003", "c": "う", "r": "u", "g": "1", "row": "a", "ex": "うみ – Meer", "hint": "Ein liegendes U mit Hut: u", "s": "H"}, {"id": "H-004", "c": "え", "r": "e", "g": "1", "row": "a", "ex": "えき – Bahnhof", "hint": "Eine Tänzerin mit Schwung: e", "s": "H"}, {"id": "H-005", "c": "お", "r": "o", "g": "1", "row": "a", "ex": "おに – Dämon", "hint": "„Oh!\" – ein Golfer mit Ball rechts oben", "s": "H"}, {"id": "H-006", "c": "か", "r": "ka", "g": "1", "row": "k", "ex": "かさ – Schirm", "hint": "Karateka mit Kampfstock: ka", "s": "H"}, {"id": "H-007", "c": "き", "r": "ki", "g": "1", "row": "k", "ex": "き – Baum", "hint": "Sieht aus wie ein Schlüssel (key): ki", "s": "H"}, {"id": "H-008", "c": "く", "r": "ku", "g": "1", "row": "k", "ex": "くつ – Schuh", "hint": "Kuckucksschnabel, offen nach rechts: ku", "s": "H"}, {"id": "H-009", "c": "け", "r": "ke", "g": "1", "row": "k", "ex": "けむり – Rauch", "hint": "Ein Fass mit Zapfhahn (Keg): ke", "s": "H"}, {"id": "H-010", "c": "こ", "r": "ko", "g": "1", "row": "k", "ex": "こころ – Herz", "hint": "Zwei Koi-Fische übereinander: ko", "s": "H"}, {"id": "H-011", "c": "さ", "r": "sa", "g": "2", "row": "s", "ex": "さくら – Kirschblüte", "hint": "Wie き ohne den oberen Strich: sa", "s": "H"}, {"id": "H-012", "c": "し", "r": "shi", "g": "2", "row": "s", "ex": "しお – Salz", "hint": "Ein Angelhaken: shi", "s": "H"}, {"id": "H-013", "c": "す", "r": "su", "g": "2", "row": "s", "ex": "すし – Sushi", "hint": "Ein Seil mit Schlaufe – Suppe tropft: su", "s": "H"}, {"id": "H-014", "c": "せ", "r": "se", "g": "2", "row": "s", "ex": "せんせい – Lehrer", "hint": "Ein Sessel von der Seite: se", "s": "H"}, {"id": "H-015", "c": "そ", "r": "so", "g": "2", "row": "s", "ex": "そら – Himmel", "hint": "Zickzack-Weg – so geht's bergab: so", "s": "H"}, {"id": "H-016", "c": "た", "r": "ta", "g": "2", "row": "t", "ex": "たけ – Bambus", "hint": "Die Buchstaben t und a nebeneinander: ta", "s": "H"}, {"id": "H-017", "c": "ち", "r": "chi", "g": "2", "row": "t", "ex": "ちず – Landkarte", "hint": "Eine rückwärts geschriebene 5: chi", "s": "H"}, {"id": "H-018", "c": "つ", "r": "tsu", "g": "2", "row": "t", "ex": "つき – Mond", "hint": "Eine Tsunami-Welle: tsu", "s": "H"}, {"id": "H-019", "c": "て", "r": "te", "g": "2", "row": "t", "ex": "て – Hand", "hint": "Ein ausgestreckter Arm – て heißt auch Hand: te", "s": "H"}, {"id": "H-020", "c": "と", "r": "to", "g": "2", "row": "t", "ex": "とり – Vogel", "hint": "Ein Dorn im Zeh (toe): to", "s": "H"}, {"id": "H-021", "c": "な", "r": "na", "g": "3", "row": "n", "ex": "なつ – Sommer", "hint": "Ein Kreuz, daneben jemand kniend: na", "s": "H"}, {"id": "H-022", "c": "に", "r": "ni", "g": "3", "row": "n", "ex": "にわ – Garten", "hint": "Strich plus zwei Linien wie ein Knie: ni", "s": "H"}, {"id": "H-023", "c": "ぬ", "r": "nu", "g": "3", "row": "n", "ex": "ぬの – Stoff", "hint": "Nudeln mit Schleife und Stäbchen: nu", "s": "H"}, {"id": "H-024", "c": "ね", "r": "ne", "g": "3", "row": "n", "ex": "ねこ – Katze", "hint": "Katze (ねこ) mit gekringeltem Schwanz: ne", "s": "H"}, {"id": "H-025", "c": "の", "r": "no", "g": "3", "row": "n", "ex": "のり – Seetang", "hint": "Ein Verbotsschild – No!: no", "s": "H"}, {"id": "H-026", "c": "は", "r": "ha", "g": "3", "row": "h", "ex": "はな – Blume (auch Omas Name!)", "hint": "H und a nebeneinander – haha: ha", "s": "H"}, {"id": "H-027", "c": "ひ", "r": "hi", "g": "3", "row": "h", "ex": "ひ – Feuer", "hint": "Ein grinsender Mund – hihi: hi", "s": "H"}, {"id": "H-028", "c": "ふ", "r": "fu", "g": "3", "row": "h", "ex": "ふね – Schiff", "hint": "Der Berg Fuji mit Wolken: fu", "s": "H"}, {"id": "H-029", "c": "へ", "r": "he", "g": "3", "row": "h", "ex": "へや – Zimmer", "hint": "Ein Hügel – „Hey!\" vom Gipfel: he", "s": "H"}, {"id": "H-030", "c": "ほ", "r": "ho", "g": "3", "row": "h", "ex": "ほし – Stern (wie Hoshino!)", "hint": "Wie は mit Extra-Strich – Ho-ho: ho", "s": "H"}, {"id": "H-031", "c": "ま", "r": "ma", "g": "4", "row": "m", "ex": "まど – Fenster", "hint": "Mama mit Haarknoten: ma", "s": "H"}, {"id": "H-032", "c": "み", "r": "mi", "g": "4", "row": "m", "ex": "みず – Wasser", "hint": "Sieht aus wie eine 21: mi", "s": "H"}, {"id": "H-033", "c": "む", "r": "mu", "g": "4", "row": "m", "ex": "むし – Insekt", "hint": "Kuh mit Horn – Muh: mu", "s": "H"}, {"id": "H-034", "c": "め", "r": "me", "g": "4", "row": "m", "ex": "め – Auge", "hint": "Ein Auge (め = Auge): me", "s": "H"}, {"id": "H-035", "c": "も", "r": "mo", "g": "4", "row": "m", "ex": "もり – Wald", "hint": "Angelhaken mit zwei Würmern – more fish: mo", "s": "H"}, {"id": "H-036", "c": "や", "r": "ya", "g": "4", "row": "y", "ex": "やま – Berg", "hint": "Ein Yak mit Hörnern: ya", "s": "H"}, {"id": "H-037", "c": "ゆ", "r": "yu", "g": "4", "row": "y", "ex": "ゆき – Schnee", "hint": "Ein Fisch, der hochspringt: yu", "s": "H"}, {"id": "H-038", "c": "よ", "r": "yo", "g": "4", "row": "y", "ex": "よる – Nacht", "hint": "Ein Yo-Yo an der Schnur: yo", "s": "H"}, {"id": "H-039", "c": "ら", "r": "ra", "g": "4", "row": "r", "ex": "らくだ – Kamel", "hint": "Ein Rapper mit Kappe: ra", "s": "H"}, {"id": "H-040", "c": "り", "r": "ri", "g": "4", "row": "r", "ex": "りんご – Apfel", "hint": "Zwei Reisstängel: ri", "s": "H"}, {"id": "H-041", "c": "る", "r": "ru", "g": "4", "row": "r", "ex": "くるま – Auto", "hint": "Wie ろ, aber mit Schleife – Route mit Kreisverkehr: ru", "s": "H"}, {"id": "H-042", "c": "れ", "r": "re", "g": "4", "row": "r", "ex": "れきし – Geschichte", "hint": "Wie ね ohne Schlaufe – Läufer in Rennpose: re", "s": "H"}, {"id": "H-043", "c": "ろ", "r": "ro", "g": "4", "row": "r", "ex": "ろうそく – Kerze", "hint": "Eine Straße (road) ohne Schleife: ro", "s": "H"}, {"id": "H-044", "c": "わ", "r": "wa", "g": "5", "row": "w", "ex": "わたし – ich", "hint": "Wie れ, aber mit rundem Bauch – Wal: wa", "s": "H"}, {"id": "H-045", "c": "を", "r": "wo", "g": "5", "row": "w", "ex": "を – nur als Partikel (gesprochen *o*)", "hint": "Jemand stolpert – „Woah!\": wo", "s": "H"}, {"id": "H-046", "c": "ん", "r": "n", "g": "5", "row": "n (ん)", "ex": "ほん – Buch", "hint": "Sieht aus wie ein kleines n: n", "s": "H"}, {"id": "H-D01", "c": "が", "r": "ga", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D02", "c": "ぎ", "r": "gi", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D03", "c": "ぐ", "r": "gu", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D04", "c": "げ", "r": "ge", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D05", "c": "ご", "r": "go", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D06", "c": "ざ", "r": "za", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D07", "c": "じ", "r": "ji", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D08", "c": "ず", "r": "zu", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D09", "c": "ぜ", "r": "ze", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D10", "c": "ぞ", "r": "zo", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D11", "c": "だ", "r": "da", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D12", "c": "ぢ", "r": "ji (ぢ)", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D13", "c": "づ", "r": "zu (づ)", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D14", "c": "で", "r": "de", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D15", "c": "ど", "r": "do", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D16", "c": "ば", "r": "ba", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D17", "c": "び", "r": "bi", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D18", "c": "ぶ", "r": "bu", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D19", "c": "べ", "r": "be", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D20", "c": "ぼ", "r": "bo", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D21", "c": "ぱ", "r": "pa", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D22", "c": "ぴ", "r": "pi", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D23", "c": "ぷ", "r": "pu", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D24", "c": "ぺ", "r": "pe", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-D25", "c": "ぽ", "r": "po", "g": "var", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y01", "c": "きゃ", "r": "kya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y02", "c": "きゅ", "r": "kyu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y03", "c": "きょ", "r": "kyo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y04", "c": "しゃ", "r": "sha", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y05", "c": "しゅ", "r": "shu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y06", "c": "しょ", "r": "sho", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y07", "c": "ちゃ", "r": "cha", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y08", "c": "ちゅ", "r": "chu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y09", "c": "ちょ", "r": "cho", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y10", "c": "にゃ", "r": "nya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y11", "c": "にゅ", "r": "nyu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y12", "c": "にょ", "r": "nyo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y13", "c": "ひゃ", "r": "hya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y14", "c": "ひゅ", "r": "hyu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y15", "c": "ひょ", "r": "hyo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y16", "c": "みゃ", "r": "mya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y17", "c": "みゅ", "r": "myu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y18", "c": "みょ", "r": "myo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y19", "c": "りゃ", "r": "rya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y20", "c": "りゅ", "r": "ryu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y21", "c": "りょ", "r": "ryo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y22", "c": "ぎゃ", "r": "gya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y23", "c": "ぎゅ", "r": "gyu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y24", "c": "ぎょ", "r": "gyo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y25", "c": "じゃ", "r": "ja", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y26", "c": "じゅ", "r": "ju", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y27", "c": "じょ", "r": "jo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y28", "c": "びゃ", "r": "bya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y29", "c": "びゅ", "r": "byu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y30", "c": "びょ", "r": "byo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y31", "c": "ぴゃ", "r": "pya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y32", "c": "ぴゅ", "r": "pyu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}, {"id": "H-Y33", "c": "ぴょ", "r": "pyo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "H"}], "K": [{"id": "K-001", "c": "ア", "r": "a", "g": "1", "row": "a", "ex": "アイス – Eis", "hint": "Eine Axt: a", "s": "K"}, {"id": "K-002", "c": "イ", "r": "i", "g": "1", "row": "a", "ex": "インク – Tinte", "hint": "Ein Mensch lehnt an der Wand: i", "s": "K"}, {"id": "K-003", "c": "ウ", "r": "u", "g": "1", "row": "a", "ex": "ウール – Wolle", "hint": "Wie う mit Dach: u", "s": "K"}, {"id": "K-004", "c": "エ", "r": "e", "g": "1", "row": "a", "ex": "エレベーター – Aufzug", "hint": "Ein Stahlträger (Elevator): e", "s": "K"}, {"id": "K-005", "c": "オ", "r": "o", "g": "1", "row": "a", "ex": "オレンジ – Orange", "hint": "Opernsänger mit ausgebreiteten Armen: o", "s": "K"}, {"id": "K-006", "c": "カ", "r": "ka", "g": "1", "row": "k", "ex": "カメラ – Kamera", "hint": "Wie か ohne kleinen Strich: ka", "s": "K"}, {"id": "K-007", "c": "キ", "r": "ki", "g": "1", "row": "k", "ex": "キロ – Kilo", "hint": "Ein Schlüssel wie bei き: ki", "s": "K"}, {"id": "K-008", "c": "ク", "r": "ku", "g": "1", "row": "k", "ex": "クラス – Klasse", "hint": "Kuckucksschnabel mit Kopf: ku", "s": "K"}, {"id": "K-009", "c": "ケ", "r": "ke", "g": "1", "row": "k", "ex": "ケーキ – Kuchen", "hint": "Ein K, schief gestellt: ke", "s": "K"}, {"id": "K-010", "c": "コ", "r": "ko", "g": "1", "row": "k", "ex": "コーヒー – Kaffee", "hint": "Eine Ecke einer Kiste: ko", "s": "K"}, {"id": "K-011", "c": "サ", "r": "sa", "g": "2", "row": "s", "ex": "サッカー – Fußball", "hint": "Ein Sattel mit zwei Bügeln: sa", "s": "K"}, {"id": "K-012", "c": "シ", "r": "shi", "g": "2", "row": "s", "ex": "シャツ – Hemd", "hint": "Smiley, Augen von LINKS gezogen, schaut hoch (≠ ツ): shi", "s": "K"}, {"id": "K-013", "c": "ス", "r": "su", "g": "2", "row": "s", "ex": "スキー – Ski", "hint": "Strichmännchen springt: su", "s": "K"}, {"id": "K-014", "c": "セ", "r": "se", "g": "2", "row": "s", "ex": "セーター – Pullover", "hint": "Wie せ: se", "s": "K"}, {"id": "K-015", "c": "ソ", "r": "so", "g": "2", "row": "s", "ex": "ソース – Soße", "hint": "Eine Träne von OBEN (≠ ン): so", "s": "K"}, {"id": "K-016", "c": "タ", "r": "ta", "g": "2", "row": "t", "ex": "タクシー – Taxi", "hint": "Wie ク mit Strich innen: ta", "s": "K"}, {"id": "K-017", "c": "チ", "r": "chi", "g": "2", "row": "t", "ex": "チーズ – Käse", "hint": "Cheerleader mit Pompon: chi", "s": "K"}, {"id": "K-018", "c": "ツ", "r": "tsu", "g": "2", "row": "t", "ex": "スーツ – Anzug", "hint": "Smiley, Augen von OBEN gezogen (≠ シ): tsu", "s": "K"}, {"id": "K-019", "c": "テ", "r": "te", "g": "2", "row": "t", "ex": "テレビ – Fernseher", "hint": "Telegrafenmast: te", "s": "K"}, {"id": "K-020", "c": "ト", "r": "to", "g": "2", "row": "t", "ex": "トマト – Tomate", "hint": "Ein Totempfahl mit Ast: to", "s": "K"}, {"id": "K-021", "c": "ナ", "r": "na", "g": "3", "row": "n", "ex": "ナイフ – Messer", "hint": "Eine Nadel im Kreuz: na", "s": "K"}, {"id": "K-022", "c": "ニ", "r": "ni", "g": "3", "row": "n", "ex": "ニュース – Nachrichten", "hint": "Zwei Striche – wie die Zahl 二 (ni = zwei): ni", "s": "K"}, {"id": "K-023", "c": "ヌ", "r": "nu", "g": "3", "row": "n", "ex": "カヌー – Kanu", "hint": "Nudel mit Stäbchen: nu", "s": "K"}, {"id": "K-024", "c": "ネ", "r": "ne", "g": "3", "row": "n", "ex": "ネクタイ – Krawatte", "hint": "Wie ね ohne Schnörkel: ne", "s": "K"}, {"id": "K-025", "c": "ノ", "r": "no", "g": "3", "row": "n", "ex": "ノート – Heft", "hint": "Ein einzelner Strich – einfach „No!\": no", "s": "K"}, {"id": "K-026", "c": "ハ", "r": "ha", "g": "3", "row": "h", "ex": "ハンバーガー – Hamburger", "hint": "Zwei Lachfalten – haha: ha", "s": "K"}, {"id": "K-027", "c": "ヒ", "r": "hi", "g": "3", "row": "h", "ex": "コーヒー – Kaffee", "hint": "Jemand sitzt im Schneidersitz: hi", "s": "K"}, {"id": "K-028", "c": "フ", "r": "fu", "g": "3", "row": "h", "ex": "フランス – Frankreich", "hint": "Ein Fuji-Hang: fu", "s": "K"}, {"id": "K-029", "c": "ヘ", "r": "he", "g": "3", "row": "h", "ex": "ヘリコプター – Hubschrauber", "hint": "Fast identisch mit へ: he", "s": "K"}, {"id": "K-030", "c": "ホ", "r": "ho", "g": "3", "row": "h", "ex": "ホテル – Hotel", "hint": "Ein Holzkreuz mit zwei Splittern: ho", "s": "K"}, {"id": "K-031", "c": "マ", "r": "ma", "g": "4", "row": "m", "ex": "マンガ – Manga", "hint": "Mamas Kopf mit Kinn: ma", "s": "K"}, {"id": "K-032", "c": "ミ", "r": "mi", "g": "4", "row": "m", "ex": "ミルク – Milch", "hint": "Drei Striche (mi wie mittsu = drei): mi", "s": "K"}, {"id": "K-033", "c": "ム", "r": "mu", "g": "4", "row": "m", "ex": "ゲーム – Spiel", "hint": "Eine Kuhnase – muh: mu", "s": "K"}, {"id": "K-034", "c": "メ", "r": "me", "g": "4", "row": "m", "ex": "メール – E-Mail", "hint": "Ein X durchs Auge: me", "s": "K"}, {"id": "K-035", "c": "モ", "r": "mo", "g": "4", "row": "m", "ex": "メモ – Notiz", "hint": "Wie も ohne Haken: mo", "s": "K"}, {"id": "K-036", "c": "ヤ", "r": "ya", "g": "4", "row": "y", "ex": "タイヤ – Reifen", "hint": "Wie や: ya", "s": "K"}, {"id": "K-037", "c": "ユ", "r": "yu", "g": "4", "row": "y", "ex": "ユニフォーム – Trikot", "hint": "Ein U-Boot von der Seite: yu", "s": "K"}, {"id": "K-038", "c": "ヨ", "r": "yo", "g": "4", "row": "y", "ex": "ヨーロッパ – Europa", "hint": "Ein gespiegeltes E: yo", "s": "K"}, {"id": "K-039", "c": "ラ", "r": "ra", "g": "4", "row": "r", "ex": "ラジオ – Radio", "hint": "Radio-Antenne mit Hut: ra", "s": "K"}, {"id": "K-040", "c": "リ", "r": "ri", "g": "4", "row": "r", "ex": "アメリカ – Amerika", "hint": "Wie り: ri", "s": "K"}, {"id": "K-041", "c": "ル", "r": "ru", "g": "4", "row": "r", "ex": "ホテル – Hotel", "hint": "Zwei Beine auf der Route: ru", "s": "K"}, {"id": "K-042", "c": "レ", "r": "re", "g": "4", "row": "r", "ex": "レストラン – Restaurant", "hint": "Ein Lineal mit Haken: re", "s": "K"}, {"id": "K-043", "c": "ロ", "r": "ro", "g": "4", "row": "r", "ex": "ロボット – Roboter", "hint": "Ein Rahmen / eine Box: ro", "s": "K"}, {"id": "K-044", "c": "ワ", "r": "wa", "g": "5", "row": "w", "ex": "ワイン – Wein", "hint": "Ein Wasserbecher: wa", "s": "K"}, {"id": "K-045", "c": "ヲ", "r": "wo", "g": "5", "row": "w", "ex": "ヲ – heute fast nie benutzt", "hint": "Wie ワ mit Querstrich: wo", "s": "K"}, {"id": "K-046", "c": "ン", "r": "n", "g": "5", "row": "n (ん)", "ex": "パン – Brot (aus dem Portugiesischen, 16. Jh.!)", "hint": "Eine Träne von UNTEN (≠ ソ): n", "s": "K"}, {"id": "K-D01", "c": "ガ", "r": "ga", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D02", "c": "ギ", "r": "gi", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D03", "c": "グ", "r": "gu", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D04", "c": "ゲ", "r": "ge", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D05", "c": "ゴ", "r": "go", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D06", "c": "ザ", "r": "za", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D07", "c": "ジ", "r": "ji", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D08", "c": "ズ", "r": "zu", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D09", "c": "ゼ", "r": "ze", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D10", "c": "ゾ", "r": "zo", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D11", "c": "ダ", "r": "da", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D12", "c": "ヂ", "r": "ji (ぢ)", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D13", "c": "ヅ", "r": "zu (づ)", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D14", "c": "デ", "r": "de", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D15", "c": "ド", "r": "do", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D16", "c": "バ", "r": "ba", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D17", "c": "ビ", "r": "bi", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D18", "c": "ブ", "r": "bu", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D19", "c": "ベ", "r": "be", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D20", "c": "ボ", "r": "bo", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D21", "c": "パ", "r": "pa", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D22", "c": "ピ", "r": "pi", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D23", "c": "プ", "r": "pu", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D24", "c": "ペ", "r": "pe", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-D25", "c": "ポ", "r": "po", "g": "var", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y01", "c": "キャ", "r": "kya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y02", "c": "キュ", "r": "kyu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y03", "c": "キョ", "r": "kyo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y04", "c": "シャ", "r": "sha", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y05", "c": "シュ", "r": "shu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y06", "c": "ショ", "r": "sho", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y07", "c": "チャ", "r": "cha", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y08", "c": "チュ", "r": "chu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y09", "c": "チョ", "r": "cho", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y10", "c": "ニャ", "r": "nya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y11", "c": "ニュ", "r": "nyu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y12", "c": "ニョ", "r": "nyo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y13", "c": "ヒャ", "r": "hya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y14", "c": "ヒュ", "r": "hyu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y15", "c": "ヒョ", "r": "hyo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y16", "c": "ミャ", "r": "mya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y17", "c": "ミュ", "r": "myu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y18", "c": "ミョ", "r": "myo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y19", "c": "リャ", "r": "rya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y20", "c": "リュ", "r": "ryu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y21", "c": "リョ", "r": "ryo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y22", "c": "ギャ", "r": "gya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y23", "c": "ギュ", "r": "gyu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y24", "c": "ギョ", "r": "gyo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y25", "c": "ジャ", "r": "ja", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y26", "c": "ジュ", "r": "ju", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y27", "c": "ジョ", "r": "jo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y28", "c": "ビャ", "r": "bya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y29", "c": "ビュ", "r": "byu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y30", "c": "ビョ", "r": "byo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y31", "c": "ピャ", "r": "pya", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y32", "c": "ピュ", "r": "pyu", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}, {"id": "K-Y33", "c": "ピョ", "r": "pyo", "g": "kombi", "row": "", "ex": "", "hint": "", "s": "K"}]}}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const JP = /[\u3040-\u30ff\u3400-\u9fff]/;
+const WA = {N:'Nomen',V:'Verb',iA:'い-Adjektiv',naA:'な-Adjektiv',Adv:'Adverb',Part:'Partikel',Ausdr:'Ausdruck',Pron:'Pronomen / Fragewort',Kopula:'Kopula',Konj:'Konjunktion',Suffix:'Suffix','Zähl':'Zählwort'};
+const VG = {u:'う-Verb',ru:'る-Verb',irr:'unregelmäßig'};
+const WHO = {'ゆい':'#d8432a','はな':'#1d3461','たなか':'#2f7d4f','けん':'#a8741a'};
+const PK = {'1':'Paket 1','2':'Paket 2','3':'Paket 3','4':'Paket 4','5':'Paket 5',var:'Varianten',kombi:'Kombinationen'};
+const lessonById = id => D.lessons.find(l => l.id === id);
+
+/* ---------- Fortschritt (Gerät + Konto) ---------- */
+const LS = 'kizuna-v1';
+let P = {ts:0, cards:{}, checks:{}, sel:null, last:null, romaji:true};
+try { const s = JSON.parse(localStorage.getItem(LS)); if (s) P = Object.assign(P, s); } catch(e) {}
+let dbDoc = null, dbReady = false, saveT = null;
+function save(){
+  P.ts = Date.now();
+  try { localStorage.setItem(LS, JSON.stringify(P)); } catch(e) {}
+  clearTimeout(saveT);
+  saveT = setTimeout(() => { if (dbDoc && dbReady) dbDoc.set(JSON.parse(JSON.stringify(P))).catch(()=>{}); }, 1500);
+}
+(async () => {
+  try {
+    const db = await window.claude?.use?.('db'); const user = await window.claude?.use?.('user');
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    dbDoc = db.doc('data/users/' + id + '/progress');
+    const snap = await dbDoc.get();
+    if (snap.exists) { const r = JSON.parse(JSON.stringify(snap.data())); if ((r.ts||0) > (P.ts||0)) { P = Object.assign(P, r); try{localStorage.setItem(LS, JSON.stringify(P));}catch(e){} applyRomaji(); render(); } }
+    dbReady = true;
+    if (snap.exists && (snap.data().ts||0) < (P.ts||0)) save();
+    if (!snap.exists && P.ts) save();
+  } catch(e) {}
+})();
+
+/* ---------- Vorlesen ---------- */
+let tts = null;
+(async () => { try { tts = await window.claude?.use?.('tts'); if (tts) document.body.classList.add('tts'); } catch(e) {} })();
+const synth = window.speechSynthesis;
+let jaVoice = null;
+function pickVoice(){ try { const v = synth.getVoices(); jaVoice = v.find(x => /^ja/i.test(x.lang)) || null; if (jaVoice && !tts) document.body.classList.add('tts'); } catch(e) {} }
+if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
+function say(text, btn){
+  if (!text) return;
+  if (!tts && jaVoice) {
+    synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = jaVoice; u.lang = jaVoice.lang; u.rate = 0.85;
+    document.querySelectorAll('.spk.on').forEach(b => b.classList.remove('on')); btn?.classList.add('on');
+    u.onend = u.onerror = () => btn?.classList.remove('on'); synth.speak(u); return;
+  }
+  if (!tts) return;
+  document.querySelectorAll('.spk.on').forEach(b => b.classList.remove('on'));
+  btn?.classList.add('on');
+  tts.speak(text, {language:'ja', rate:0.85}).catch(()=>{}).finally(() => btn?.classList.remove('on'));
+}
+const spk = t => `<button class="spk" data-say="${esc(t)}" aria-label="Vorlesen">${SPK}</button>`;
+const sayText = t => t.replace(/[（(][^）)]*[）)]/g,'').replace(/[「」]/g,'').trim();
+
+/* ---------- Romaji ---------- */
+function applyRomaji(){ document.body.classList.toggle('romaji', P.romaji !== false); $('#romaji').setAttribute('aria-pressed', P.romaji !== false); }
+$('#romaji').onclick = () => { P.romaji = P.romaji === false; applyRomaji(); save(); };
+applyRomaji();
+
+/* ---------- Markdown ---------- */
+function linkTo(text, href){
+  let m; if (/\.md$|\//.test(text)) text = 'Liste';
+  if (m = href.match(/kana\/(hiragana|katakana)\.md$/)) return `<a href="#l-${m[1]==='hiragana'?'L00a':'L00b'}-voc">${text}</a>`;
+  if (m = href.match(/(G\d+)-[^/]*\.md$/)) return `<a href="#g-${m[1]}">${text}</a>`;
+  if (m = href.match(/lektionen\/(L\w+)\.md$/)) return `<a href="#l-${m[1]}-voc">${text}</a>`;
+  if (m = href.match(/02_lektionen\/(L\w+)\//)) return `<a href="#l-${m[1]}">${text}</a>`;
+  return text;
+}
+function inline(s){
+  s = esc(s);
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, h) => linkTo(t, h));
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<i>$2</i>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  return s;
+}
+const isRo = l => /^\*[^*(（].*\*$/.test(l.trim()) && !JP.test(l);
+const isSd = l => /^\*[(（].*[)）]\*?$/.test(l.trim()) || /^\*\(.*\)\*$/.test(l.trim());
+const cells = l => l.trim().replace(/^\||\|$/g,'').split('|').map(c => c.trim());
+const blockStart = l => /^(#{1,4}\s|\||>)/.test(l);
+
+function md(src, ctx = {}){
+  const L = src.split('\n'), out = []; let i = 0, ck = 0, pend = null;
+  const sol = (k) => ctx.sol && ctx.sol[k] ? `<details class="sol"><summary>Lösung</summary><div>${inline(ctx.sol[k])}</div></details>` : '';
+  const push = (h) => { out.push(h); if (pend && !/^<h/.test(h)) { out.push(sol(pend)); pend = null; } };
+  while (i < L.length){
+    const l = L[i];
+    if (!l.trim() || l.trim().startsWith('🖼')) { i++; continue; }
+    let m;
+    if (m = l.match(/^(#{1,4})\s+(.*)$/)) {
+      const lv = Math.min(4, m[1].length + 1), t = m[2];
+      const k = t.match(/^(Ü\d+)/); if (k) pend = k[1];
+      out.push(`<h${lv}>${inline(t)}</h${lv}>`); i++; continue;
+    }
+    if (l.startsWith('|')) {
+      const rows = []; while (i < L.length && L[i].startsWith('|')) { if (!/^\|\s*:?-/.test(L[i])) rows.push(cells(L[i])); i++; }
+      const [h, ...b] = rows;
+      push(`<div class="scroll"><table><thead><tr>${h.map(c=>`<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${b.map(r=>`<tr>${r.map(c=>`<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+      continue;
+    }
+    if (l.startsWith('>')) {
+      const q = []; while (i < L.length && L[i].startsWith('>')) { q.push(L[i].replace(/^>\s?/, '')); i++; }
+      push(`<blockquote>${md(q.join('\n'))}</blockquote>`); continue;
+    }
+    if (/^\s*[-*]\s/.test(l) && !/^\*[^*\s]/.test(l)) {
+      const it = []; while (i < L.length && /^\s*[-*]\s/.test(L[i])) { it.push(L[i].replace(/^\s*[-*]\s/, '')); i++; }
+      if (it.every(x => /^\[[ x]\]/.test(x))) {
+        push(`<ul class="ck">${it.map(x => { const key = (ctx.id||'') + ':' + (ck++); return `<li><label><input type="checkbox" data-ck="${esc(key)}" ${P.checks[key]?'checked':''}><span>${inline(x.replace(/^\[[ x]\]\s*/,''))}</span></label></li>`; }).join('')}</ul>`);
+      } else push(`<ul>${it.map(x => `<li>${inline(x)}</li>`).join('')}</ul>`);
+      continue;
+    }
+    // Absatz
+    const p = []; while (i < L.length && L[i].trim() && !(p.length && blockStart(L[i]))) { if (!L[i].trim().startsWith('🖼')) p.push(L[i]); i++; }
+    let html = '', ex = null;
+    for (let j = 0; j < p.length; j++){
+      const t = p[j].trim();
+      const em = t.match(/^\*\*(Ü\d+)/); if (j === 0 && em) ex = em[1];
+      const dm = ctx.dialog && t.match(/^([^\s：:]{1,6})：(.+)$/);
+      if (dm) {
+        let ro = ''; if (p[j+1] && isRo(p[j+1])) { ro = `<span class="ro">${inline(p[j+1].trim().slice(1,-1))}</span>`; j++; }
+        const c = WHO[dm[1]] || '#5d6275';
+        html += `<div class="dl"><span class="who" style="--c:${c}">${esc(dm[1])}</span><div class="bub"><span class="jp">${inline(dm[2])}</span>${spk(sayText(dm[2]))}${ro}</div></div>`;
+      } else if (isSd(t)) html += `<span class="sd">${inline(t.replace(/^\*|\*$/g,''))}</span>`;
+      else if (isRo(t)) html += `<span class="ro">${inline(t.slice(1,-1))}</span>`;
+      else html += `<span class="ln">${inline(t)}</span>`;
+    }
+    push(ctx.dialog && /class="dl"/.test(html) ? `<div>${html}</div>` : `<p>${html}</p>`);
+    if (ex) out.push(sol(ex));
+  }
+  return out.join('');
+}
+function sections(src){
+  const parts = src.split(/^## /m); const head = parts.shift();
+  return {head, secs: parts.map(p => { const n = p.indexOf('\n'); return {title: p.slice(0, n).trim(), body: p.slice(n+1)}; })};
+}
+function solutions(secs){
+  const s = secs.find(x => /^Lösungen/.test(x.title)); const o = {};
+  if (s) s.body.split('\n').forEach(l => { const m = l.match(/^(Ü\d+):\s*(.+)$/); if (m) o[m[1]] = m[2]; });
+  return o;
+}
+
+/* ---------- Karten erzeugen ---------- */
+function kanaCards(){
+  const out = [];
+  for (const s of ['H','K']) for (const k of D.kana[s]) {
+    const set = s === 'H' ? 'L00a' : 'L00b';
+    out.push({id:k.id+':z', set, t:'kana', g:k.g, q:k.c, a:k.r, say:k.c, k});
+    out.push({id:k.id+':r', set, t:'kanar', g:k.g, q:k.r, a:k.c, say:k.c, k});
+  }
+  return out;
+}
+function vocCards(){
+  const out = [];
+  for (const l of D.lessons) for (const v of l.vocab) {
+    const say = v.kana.replace(/[～~]/g,'').split(' / ')[0];
+    out.push({id:v.id+':b', set:l.id, t:'bed', wa:v.wa, q:v.kana, a:v.de, say, v});
+    out.push({id:v.id+':d', set:l.id, t:'rueck', wa:v.wa, q:v.de, a:v.kana, say, v});
+    if (v.sf) v.sf.split(';').map(x => x.trim()).filter(Boolean).forEach((x, n) => {
+      const m = x.match(/^([^:：]+)[:：]\s*(.+)$/); if (!m) return;
+      out.push({id:v.id+':s'+n, set:l.id, t:'sf', wa:v.wa, q:v.kana, form:m[1].trim(), a:m[2].trim(), say:m[2].trim().split(/\s/)[0], v});
+    });
+  }
+  return out;
+}
+const ALL = [...kanaCards(), ...vocCards()];
+const TYPES = [
+  {id:'kana', n:'Zeichen → Romaji', kana:true}, {id:'kanar', n:'Romaji → Zeichen', kana:true},
+  {id:'bed', n:'Japanisch → Deutsch'}, {id:'rueck', n:'Deutsch → Japanisch'}, {id:'sf', n:'Sonderformen'}];
+const st = id => P.cards[id] || {b:0, r:0, w:0};
+const hard = id => { const s = P.cards[id]; return s && s.w > 0 && s.b < 3; };
+const known = id => (P.cards[id]?.b || 0) >= 3;
+
+function lessonCards(lid){ return ALL.filter(c => c.set === lid && c.t !== 'kanar' && c.t !== 'rueck'); }
+function mastery(lid){ const c = lessonCards(lid); return c.length ? c.filter(x => known(x.id)).length / c.length : 0; }
+
+/* ---------- Ansichten ---------- */
+const view = $('#view');
+function setNav(tab, title, back){
+  ['start','karten','grammatik'].forEach(t => $('#n-'+t).classList.toggle('on', t === tab));
+  $('#ttl').textContent = title; $('#back').hidden = !back; $('#back').onclick = () => { location.hash = back; };
+}
+const short = l => {
+  const m = l.title.match(/^Lektion\s+(\w+)\s+–\s+(.+?)(?:\s+·\s+(.+))?$/);
+  return m ? {nr: m[1], jp: m[2], de: m[3] || ''} : {nr: l.id, jp: l.title, de: ''};
+};
+const lname = id => 'Lektion ' + (id.startsWith('L00') ? '0' + id.slice(3) : +id.slice(1));
+const mark = l => l.id === 'L00a' ? 'あ' : l.id === 'L00b' ? 'ア' : String(+l.id.slice(1));
+
+function scene(){
+  const stars = [[40,30,1.6],[120,60,1.1],[210,24,1.4],[300,70,1],[380,36,1.8],[470,58,1.2],[560,22,1.3],[640,64,1],[720,40,1.6],[90,110,1],[260,120,1.2],[520,110,.9],[690,118,1.1],[760,90,1.3],[340,140,.9],[610,150,1]];
+  return `<svg class="scene" viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-label="Nachts in Nara: das Lagerhaus der Familie Hoshino unter Sternen">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1733"/><stop offset="1" stop-color="#2d4b83"/></linearGradient>
+  <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f1e8"/><stop offset="1" stop-color="#d6d6dc"/></linearGradient>
+  <radialGradient id="moon"><stop offset=".6" stop-color="#fff6d8"/><stop offset="1" stop-color="#fff6d800"/></radialGradient></defs>
+  <rect width="800" height="420" fill="url(#sky)"/>
+  ${stars.map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".85"/>`).join('')}
+  <circle cx="690" cy="92" r="46" fill="url(#moon)" opacity=".5"/><circle cx="690" cy="92" r="26" fill="#fff6d8"/>
+  <path d="M0 300 C120 250 200 262 300 236 S480 250 560 228 S720 246 800 232 V420 H0Z" fill="#3b5a90" opacity=".55"/>
+  <path d="M0 330 C140 300 260 318 380 296 S620 310 800 290 V420 H0Z" fill="#22396a"/>
+  <g transform="translate(300 196)">
+    <ellipse cx="120" cy="214" rx="180" ry="12" fill="#0a1430" opacity=".5"/>
+    <rect x="18" y="74" width="210" height="140" fill="url(#wall)"/>
+    <rect x="198" y="74" width="30" height="140" fill="#b9bcc8"/>
+    <g fill="#2a3554">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${24+i*26} 170 l13 13 -13 13 -13 -13z"/>`).join('')}</g>
+    <rect x="18" y="160" width="210" height="4" fill="#2a3554"/>
+    <path d="M-6 80 Q120 60 252 80 L232 44 Q120 30 14 44Z" fill="#1a2038"/>
+    <path d="M14 44 Q120 30 232 44 L214 22 Q120 10 32 22Z" fill="#262d4b"/>
+    <rect x="96" y="102" width="40" height="34" fill="#2a3554"/><rect x="100" y="106" width="32" height="26" fill="#ffd27a"/>
+    <rect x="70" y="150" width="0" height="0"/>
+  </g>
+  <g transform="translate(610 250)" fill="#0f1b3a"><path d="M40 160 C44 110 30 70 52 20 C58 70 70 110 66 160Z"/><ellipse cx="50" cy="40" rx="60" ry="16"/><ellipse cx="22" cy="74" rx="44" ry="12"/><ellipse cx="80" cy="86" rx="40" ry="11"/></g>
+  </svg>`;
+}
+
+function vStart(){
+  setNav('start', 'Kizuna · Japanisch');
+  const last = lessonById(P.last) || D.lessons[0];
+  const s = short(last);
+  const due = ALL.filter(c => hard(c.id)).length;
+  view.innerHTML = `<section class="hero">${scene()}<div class="txt"><div class="kz">絆</div><div class="sub">Japanisch lernen mit Familie Hoshino. Band 1, Lektion 0 bis 3</div></div></section>
+  <div class="wrap">
+    <div class="cont"><a href="#l-${last.id}"><span class="big">${esc(mark(last))}</span><span><small>${P.last ? 'Weiterlernen' : 'Hier anfangen'}</small><b>${esc(s.jp)}</b> <small>${esc(s.de || lname(last.id))}</small></span></a></div>
+    <h2 class="sec">Lektionen</h2>
+    <ul class="tl">${D.lessons.map(l => { const t = short(l), m = Math.round(mastery(l.id)*100); return `<li><a href="#l-${l.id}"><span class="dot ${l.id.startsWith('L00')?'k':''}">${esc(mark(l))}</span><span><span class="t2">${esc(lname(l.id))}</span><div class="t1">${esc(t.jp)}${t.de ? ' · ' + esc(t.de) : ''}</div><div class="bar" title="${m}% der Karten sicher"><i style="width:${m}%"></i></div></span></a></li>`; }).join('')}</ul>
+    <h2 class="sec">Üben</h2>
+    <div class="stat"><div><b>${ALL.filter(c=>known(c.id)).length}</b><small>Karten sicher</small></div><div><b>${due}</b><small>schwierig</small></div><div><b>${ALL.length}</b><small>Karten gesamt</small></div></div>
+    <a class="btn ai" style="width:100%" href="#karten">Karteikarten öffnen</a>
+    <p style="color:var(--mute);font-size:13px;margin:18px 0 0">${window.PWA ? 'Dein Fortschritt wird auf diesem Gerät gespeichert. Die App funktioniert auch ohne Internet.' : 'Dein Fortschritt wird gespeichert und mit deinem Konto synchronisiert, wenn du angemeldet bist.'}</p>
+  </div>`;
+}
+
+function vocList(l){
+  if (!l.vocab.length) return '';
+  return `<h3>Wörter (${l.vocab.length})</h3><ul class="voc">${l.vocab.map(v => {
+    const info = [WA[v.wa] || v.wa, v.wa === 'V' ? (VG[v.info.split(' ')[0]] || '') : '', v.wa === 'V' ? v.info.replace(/^\w+\s*·?\s*/,'') : v.info].filter(Boolean).join(' · ');
+    return `<li><span class="jp">${esc(v.kana)}${v.k && v.k !== v.kana ? `<span class="kj">${esc(v.k)}</span>` : ''}</span>${v.r ? `<span class="ro">${esc(v.r)}</span>` : ''}<span class="de">${esc(v.de)} <span class="tag">${esc(info)}</span></span>${v.sf ? `<span class="sf">Sonderform: ${esc(v.sf)}</span>` : ''}${spk(v.kana.replace(/[～~]/g,'').split(' / ')[0])}</li>`; }).join('')}</ul>
+    ${l.tips ? md(l.tips.replace(/^## /,'### ')) : ''}
+    <a class="btn ai" href="#karten-${l.id}">Vokabeln dieser Lektion abfragen</a>`;
+}
+function kanaGrid(s){
+  const ks = D.kana[s], base = ks.filter(k => /^\d$/.test(k.g));
+  const pos = {a:0,i:1,u:2,e:3,o:4};
+  // Grundtabelle in Gojūon-Form
+  const rows = []; let cur = null;
+  for (const k of base) {
+    if (!cur || cur.row !== k.row || k.row.startsWith('n (')) { cur = {row:k.row, cells:Array(5).fill(null)}; rows.push(cur); }
+    const v = k.r === 'n' ? 0 : pos[k.r.slice(-1)] ?? 0;
+    const slot = k.row === 'y' ? [0,2,4][cur.cells.filter(Boolean).length] : k.row === 'w' ? [0,4][cur.cells.filter(Boolean).length] : v;
+    cur.cells[slot] = k;
+  }
+  const cell = k => k ? `<button data-kana="${esc(k.id)}" class="${known(k.id+':z')?'m3':''}"><b>${esc(k.c)}</b><small>${esc(k.r)}</small></button>` : '<button class="gap" tabindex="-1" aria-hidden="true"></button>';
+  const grid = (arr, cls='') => `<div class="kgrid ${cls}">${arr.map(cell).join('')}</div>`;
+  return `<h3>Grundzeichen</h3><p class="ln" style="color:var(--mute);font-size:14px">Tippe ein Zeichen an für Merkhilfe und Beispielwort. Grün = sicher gelernt.</p>${grid(rows.flatMap(r => r.cells))}
+  <h3>Varianten mit ゛ und ゜</h3>${grid(ks.filter(k=>k.g==='var'),'sm')}
+  <h3>Kombinationen</h3>${grid(ks.filter(k=>k.g==='kombi'),'sm')}
+  <a class="btn ai" href="#karten-${s==='H'?'L00a':'L00b'}">${s==='H'?'Hiragana':'Katakana'} abfragen</a>`;
+}
+function kanaDialog(id){
+  const k = [...D.kana.H, ...D.kana.K].find(x => x.id === id); if (!k) return;
+  const d = $('#dlg');
+  d.innerHTML = `<div class="kd"><div class="c">${esc(k.c)}</div><div class="r">${esc(k.r)}</div>
+    ${k.hint ? `<p><b>Merkhilfe:</b> ${esc(k.hint)}</p>` : ''}${k.ex ? `<p><b>Beispiel:</b> ${esc(k.ex)}</p>` : ''}
+    <div class="row">${document.body.classList.contains('tts') ? `<button class="btn" data-say="${esc(k.c)}">${SPK} Anhören</button>` : ''}<button class="btn ai" id="dclose">Schließen</button></div></div>`;
+  d.showModal(); $('#dclose').onclick = () => d.close();
+}
+const d0 = $('#dlg'); d0.addEventListener('click', e => { if (e.target === d0) d0.close(); });
+
+function vLesson(id, tab){
+  const l = lessonById(id); if (!l) return vStart();
+  if (P.last !== id) { P.last = id; save(); }
+  const s = short(l), {head, secs} = sections(l.md), sol = solutions(secs);
+  const vis = secs.filter(x => !/^Lösungen/.test(x.title));
+  let ti = tab === 'voc' ? vis.findIndex(x => /Vokabeln|Zeichen/.test(x.title)) : +tab || 0; if (ti < 0 || ti >= vis.length) ti = 0;
+  const meta = head.split('\n').filter(x => x.trim() && !x.startsWith('# '));
+  setNav('start', lname(l.id), '#start');
+  const sec = vis[ti];
+  let body = md(sec.body, {sol, id: l.id + ':' + ti, dialog: /Lesetext/.test(sec.title)});
+  if (/Vokabeln/.test(sec.title)) body += vocList(l);
+  if (/Zeichen/.test(sec.title)) body += kanaGrid(l.id === 'L00a' ? 'H' : 'K');
+  const name = t => t.replace(/^\d+\.\s*/, '').replace(/\s*[–(].*$/, '').replace(/^Das kann ich jetzt$/, 'Check');
+  view.innerHTML = `<section class="lhead"><div class="wrap"><small>${esc(lname(l.id))}</small>
+    <h2>${esc(s.jp)}</h2>${s.de ? `<div class="de">${esc(s.de)}</div>` : ''}
+    <div class="meta">${meta.map(inline).join('<br>')}</div>
+    <div class="chips" role="tablist">${vis.map((x, i) => `<button role="tab" aria-selected="${i===ti}" class="${i===ti?'on':''}" data-tab="${i}">${esc(name(x.title))}</button>`).join('')}</div></div></section>
+    <div class="wrap"><article><h3 style="margin-top:4px;font-size:22px">${inline(sec.title.replace(/^\d+\.\s*/, ''))}</h3>${body}
+    <div class="pager">${ti > 0 ? `<a class="btn" href="#l-${l.id}-${ti-1}">← ${esc(name(vis[ti-1].title))}</a>` : '<span></span>'}${ti < vis.length-1 ? `<a class="btn pri" href="#l-${l.id}-${ti+1}">${esc(name(vis[ti+1].title))} →</a>` : `<a class="btn pri" href="#karten-${l.id}">Karteikarten →</a>`}</div></article></div>`;
+  view.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { history.replaceState(null, '', '#l-' + l.id + '-' + b.dataset.tab); route(); });
+  view.querySelector('.chips .on')?.scrollIntoView({inline:'center', block:'nearest'});
+  window.scrollTo(0, 0);
+}
+
+function vGrammarList(){
+  setNav('grammatik', 'Grammatik');
+  view.innerHTML = `<div class="wrap"><h2 class="sec">Grammatik zu Lektion 1 bis 3</h2><ul class="glist">${D.grammar.map(g => {
+    const m = g.title.match(/^(G\d+)\s+–\s+(.+)$/); return `<li><a href="#g-${g.id}"><span class="g">${esc(g.id)}</span><span><b>${esc(m ? m[2] : g.title)}</b><small>Lektion ${esc(+g.lesson.slice(1))}</small></span></a></li>`; }).join('')}</ul></div>`;
+}
+function vGrammar(id){
+  const g = D.grammar.find(x => x.id === id); if (!g) return vGrammarList();
+  const {head, secs} = sections(g.md), sol = solutions(secs);
+  const m = g.title.match(/^(G\d+)\s+–\s+(.+)$/);
+  setNav('grammatik', g.id, '#grammatik');
+  const meta = head.split('\n').filter(x => x.trim() && !x.startsWith('# '));
+  view.innerHTML = `<section class="lhead" style="background:#7a2a1f;padding-bottom:22px"><div class="wrap"><small>${esc(g.id)} · Lektion ${esc(+g.lesson.slice(1))}</small><h2>${esc(m ? m[2] : g.title)}</h2><div class="meta">${meta.map(inline).join('<br>')}</div></div></section>
+  <div class="wrap"><article>${secs.filter(x => !/^Lösungen/.test(x.title)).map(x => `<h3>${inline(x.title)}</h3>${md(x.body, {sol, id:g.id})}`).join('')}
+  <div class="pager"><a class="btn" href="#l-${esc(g.lesson)}">Zur Lektion</a><a class="btn pri" href="#karten-${esc(g.lesson)}">Vokabeln üben</a></div></article></div>`;
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Karteikarten: Auswahl ---------- */
+const defSel = () => ({sets:{L00a:{on:false, g:['1','2','3','4','5','var','kombi']}, L00b:{on:false, g:['1','2','3','4','5','var','kombi']}, L01:{on:true}, L02:{on:false}, L03:{on:false}},
+  types:['kana','bed','rueck','sf'], wa:'alle', hard:false, mode:'lernen', order:'zufall', n:20});
+function sel(){ if (!P.sel) P.sel = defSel(); const d = defSel(); for (const k in d.sets) if (!P.sel.sets[k]) P.sel.sets[k] = d.sets[k]; return P.sel; }
+function pool(S = sel()){
+  return ALL.filter(c => {
+    const s = S.sets[c.set]; if (!s || !s.on) return false;
+    if (!S.types.includes(c.t)) return false;
+    if (c.k && !(s.g || []).includes(c.k.g)) return false;
+    if (S.wa !== 'alle' && c.wa !== undefined) { if (S.wa === 'Ausdr' ? !['Ausdr','Konj','Part','Suffix','Kopula'].includes(c.wa) : c.wa !== S.wa) return false; }
+    if (S.wa !== 'alle' && c.k) return false;
+    if (S.hard && !hard(c.id)) return false;
+    return true;
+  });
+}
+function vCards(preset){
+  setNav('karten', 'Karteikarten');
+  const S = sel();
+  if (preset && lessonById(preset)) {
+    for (const k in S.sets) S.sets[k].on = k === preset;
+    if (preset.startsWith('L00')) { if (!S.types.some(t => t === 'kana' || t === 'kanar')) S.types.push('kana'); }
+    else if (!S.types.some(t => ['bed','rueck','sf'].includes(t))) S.types.push('bed');
+    save(); history.replaceState(null, '', '#karten');
+  }
+  const pl = pool();
+  const opt = (k, v, label, on, extra='') => `<button class="opt" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}" ${extra}>${label}</button>`;
+  view.innerHTML = `<div class="wrap" style="padding-top:16px">
+  <div class="panel"><h3>1. Lektionen</h3><p class="hint">Eine, mehrere oder alle. Bei Hiragana und Katakana kannst du Pakete wählen.</p>
+    <div class="quick">${opt('all','1','Alle', D.lessons.every(l => S.sets[l.id].on))}${opt('all','kana','Nur Kana', S.sets.L00a.on && S.sets.L00b.on && !S.sets.L01.on && !S.sets.L02.on && !S.sets.L03.on)}${opt('all','voc','Nur Vokabeln L1–3', !S.sets.L00a.on && !S.sets.L00b.on && S.sets.L01.on && S.sets.L02.on && S.sets.L03.on)}</div>
+    <div class="lsel">${D.lessons.map(l => { const s = S.sets[l.id], t = short(l), n = ALL.filter(c => c.set === l.id && S.types.includes(c.t)).length;
+      return `<div class="lrow ${s.on?'on':''}"><label><input type="checkbox" data-set="${l.id}" ${s.on?'checked':''}><span class="lt">${esc(lname(l.id))} · ${esc(t.jp)}<small>${esc(t.de)}${t.de?' · ':''}${n} Karten · ${Math.round(mastery(l.id)*100)} % sicher</small></span></label>
+      ${l.id.startsWith('L00') && s.on ? `<div class="opts">${Object.keys(PK).map(g => opt('g', l.id + '|' + g, PK[g], s.g.includes(g))).join('')}</div>` : ''}</div>`; }).join('')}</div></div>
+  <div class="panel"><h3>2. Kartentypen</h3><div class="opts">${TYPES.map(t => opt('type', t.id, t.n, S.types.includes(t.id))).join('')}</div></div>
+  <div class="panel"><h3>3. Filter</h3><div class="opts">${[['alle','Alle Wörter'],['N','Nur Nomen'],['Pron','Nur Pronomen / Fragewörter'],['Ausdr','Nur Ausdrücke & Partikeln']].map(([v,n]) => opt('wa', v, n, S.wa === v)).join('')}${opt('hard','1','Nur schwierige Karten', S.hard)}</div></div>
+  <div class="panel"><h3>4. Modus</h3><div class="opts">${[['lernen','Lernen','Karte umdrehen, selbst bewerten'],['abfrage','Abfrage','Vier Antworten zur Wahl'],['pruefung','Prüfung','Feste Anzahl, Ergebnis in %']].map(([v,n]) => opt('mode', v, n, S.mode === v)).join('')}</div>
+    <p class="hint" style="margin:10px 0 6px">Reihenfolge</p><div class="opts">${[['zufall','Zufällig'],['lektion','Nach Lektion'],['schwer','Schwierigste zuerst']].map(([v,n]) => opt('order', v, n, S.order === v)).join('')}</div>
+    <p class="hint" style="margin:10px 0 6px">Anzahl</p><div class="opts">${[[10,'10'],[20,'20'],[50,'50'],[0,'Alle']].map(([v,n]) => opt('n', v, n, S.n === v)).join('')}</div></div>
+  <div class="go"><button class="btn pri" id="start" ${pl.length ? '' : 'disabled'}>${pl.length ? `Los geht's · ${S.n && S.n < pl.length ? S.n + ' von ' + pl.length : pl.length} Karten` : 'Keine Karten für diese Auswahl'}</button></div>
+  </div>`;
+  view.querySelectorAll('[data-set]').forEach(b => b.onchange = () => { S.sets[b.dataset.set].on = b.checked; save(); vCards(); });
+  view.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const {k, v} = b.dataset;
+    if (k === 'all') { for (const l of D.lessons) S.sets[l.id].on = v === '1' || (v === 'kana') === l.id.startsWith('L00'); if (v === 'kana' && !S.types.some(t=>t.startsWith('kana'))) S.types.push('kana'); }
+    if (k === 'g') { const [lid, g] = v.split('|'), a = S.sets[lid].g; const i = a.indexOf(g); i < 0 ? a.push(g) : a.splice(i, 1); }
+    if (k === 'type') { const i = S.types.indexOf(v); i < 0 ? S.types.push(v) : S.types.splice(i, 1); }
+    if (k === 'wa') S.wa = v; if (k === 'hard') S.hard = !S.hard; if (k === 'mode') S.mode = v; if (k === 'order') S.order = v; if (k === 'n') S.n = +v;
+    save(); const y = scrollY; vCards(); scrollTo(0, y);
+  });
+  $('#start').onclick = () => startSession(pool());
+}
+
+/* ---------- Karteikarten: Sitzung ---------- */
+let X = null; // laufende Sitzung
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function startSession(cards, opts = {}){
+  const S = sel(); let c = [...cards];
+  if (S.order === 'zufall') shuffle(c);
+  else if (S.order === 'schwer') c.sort((a, b) => (st(a.id).b - st(b.id).b) || (st(b.id).w - st(a.id).w) || Math.random() - .5);
+  if (S.n && !opts.all) c = c.slice(0, S.n);
+  X = {ids: c.map(x => x.id), i: 0, mode: opts.mode || S.mode, ok: 0, bad: [], seen: 0, total: c.length, flip: false, ans: null, opts: null};
+  snap(); location.hash = 'abfrage'; if (location.hash === '#abfrage') vSession();
+}
+const byId = id => ALL.find(c => c.id === id);
+function rate(c, g){
+  const s = Object.assign({b:0, r:0, w:0}, P.cards[c.id]);
+  if (g === 2) { s.b = Math.min(5, s.b + 1); s.r++; } else if (g === 1) { s.b = Math.max(1, s.b); } else { s.b = 0; s.w++; }
+  s.t = Date.now(); P.cards[c.id] = s; save();
+}
+function face(c, back){
+  const ro = (P.romaji !== false) && X.mode !== 'pruefung';
+  const lid = `<span class="lid">${esc(c.set.startsWith('L00') ? (c.set === 'L00a' ? 'Hiragana' : 'Katakana') : 'Lektion ' + (+c.set.slice(1)))}</span>`;
+  const sp = X.mode !== 'pruefung' ? spk(c.say) : '';
+  if (!back) {
+    if (c.t === 'kana') return `${lid}${sp}<div class="ask">Wie liest man das?</div><div class="q kana">${esc(c.q)}</div>`;
+    if (c.t === 'kanar') return `${lid}<div class="ask">Schreib das Zeichen (${c.set === 'L00a' ? 'Hiragana' : 'Katakana'})</div><div class="q de">${esc(c.q)}</div>`;
+    if (c.t === 'bed') return `${lid}${sp}<div class="ask">Was bedeutet das?</div><div class="q">${esc(c.q)}</div>${ro && c.v.r ? `<div class="ro">${esc(c.v.r)}</div>` : ''}`;
+    if (c.t === 'rueck') return `${lid}<div class="ask">Wie heißt das auf Japanisch?</div><div class="q de">${esc(c.q)}</div><div class="a2">${esc(WA[c.wa] || c.wa)}</div>`;
+    if (c.t === 'sf') return `${lid}${sp}<div class="ask">Sonderform</div><div class="q">${esc(c.q)}</div><div class="a2">${esc(c.form)} → ?</div>`;
+  }
+  const v = c.v;
+  if (c.t === 'kana') return `${lid}${sp}<div class="q de">${esc(c.a)}</div>${c.k.hint ? `<div class="a2">${esc(c.k.hint)}</div>` : ''}${c.k.ex ? `<div class="a2">${esc(c.k.ex)}</div>` : ''}`;
+  if (c.t === 'kanar') return `${lid}${sp}<div class="q kana">${esc(c.a)}</div>${c.k.hint ? `<div class="a2">${esc(c.k.hint)}</div>` : ''}`;
+  const info = [WA[v.wa] || v.wa, v.wa === 'V' ? VG[v.info.split(' ')[0]] : v.info].filter(Boolean).join(' · ');
+  if (c.t === 'bed') return `${lid}${sp}<div class="q de">${esc(c.a)}</div><div class="a2">${esc(info)}</div>${v.sf ? `<div class="a2">Sonderform: ${esc(v.sf)}</div>` : ''}`;
+  if (c.t === 'rueck') return `${lid}${sp}<div class="q">${esc(c.a)}</div>${ro && v.r ? `<div class="ro">${esc(v.r)}</div>` : ''}${v.k && v.k !== v.kana ? `<div class="kj">Kanji (ab Lektion 6): ${esc(v.k)}</div>` : ''}`;
+  return `${lid}${sp}<div class="q">${esc(c.a)}</div><div class="a2">${esc(c.q)} · ${esc(c.form)}</div>`;
+}
+function mcOptions(c){
+  const same = ALL.filter(x => x.t === c.t && x.a !== c.a && (c.k ? x.k && (x.k.g === 'kombi') === (c.k.g === 'kombi') : true));
+  const near = shuffle(same.filter(x => x.set === c.set)), far = shuffle(same.filter(x => x.set !== c.set));
+  const picks = []; for (const x of [...near, ...far]) { if (!picks.includes(x.a)) picks.push(x.a); if (picks.length === 3) break; }
+  return shuffle([c.a, ...picks]);
+}
+function vSession(){
+  if (!X) { location.hash = 'karten'; return; }
+  setNav('karten', X.mode === 'pruefung' ? 'Prüfung' : X.mode === 'abfrage' ? 'Abfrage' : 'Lernen', '#karten');
+  if (X.i >= X.ids.length) return vResult();
+  const c = byId(X.ids[X.i]); if (!c) { X.i++; return vSession(); }
+  const pc = Math.round(X.i / X.ids.length * 100);
+  let ctl = '';
+  const jpAns = ['kanar','rueck','sf'].includes(c.t);
+  if (X.mode === 'lernen') {
+    ctl = X.flip ? `<div class="rate"><button class="r0" data-r="0">Nicht gewusst</button><button class="r1" data-r="1">Fast</button><button class="r2" data-r="2">Gewusst</button></div>`
+      : `<div class="next"><button class="btn ai" id="flip">Umdrehen</button></div>`;
+  } else {
+    if (!X.opts) X.opts = mcOptions(c);
+    ctl = `<div class="mc">${X.opts.map((o, i) => `<button class="${jpAns?'jp':''} ${X.ans !== null ? (o === c.a ? 'ok' : o === X.ans ? 'no' : '') : ''}" data-o="${i}" ${X.ans !== null ? 'disabled' : ''}><span class="k">${i+1}</span>${esc(o)}</button>`).join('')}</div>
+      ${X.ans !== null ? `<div class="next"><button class="btn pri" id="nx">Weiter</button></div>` : ''}`;
+  }
+  const showBack = X.mode === 'lernen' ? X.flip : (X.ans !== null && X.mode !== 'pruefung');
+  view.innerHTML = `<div class="wrap"><div class="sess">
+    <div class="prog"><span>${X.i + 1} / ${X.ids.length}</span><div class="bar"><i style="width:${pc}%"></i></div><span>${X.ok} richtig</span></div>
+    <div class="fc ${showBack ? 'flip' : ''}" id="fc"><div class="in"><div class="face f">${face(c)}${X.mode === 'lernen' && !X.flip ? '<span class="tap">Tippen zum Umdrehen</span>' : ''}</div><div class="face b">${face(c, true)}</div></div></div>
+    ${ctl}</div></div>`;
+  const flip = () => { if (X.mode === 'lernen' && !X.flip) { X.flip = true; snap(); vSession(); } };
+  $('#fc').onclick = e => { if (!e.target.closest('.spk')) flip(); };
+  if ($('#flip')) $('#flip').onclick = flip;
+  view.querySelectorAll('[data-r]').forEach(b => b.onclick = () => answerLearn(c, +b.dataset.r));
+  view.querySelectorAll('[data-o]').forEach(b => b.onclick = () => answerMc(c, X.opts[+b.dataset.o]));
+  if ($('#nx')) { $('#nx').onclick = nextCard; $('#nx').focus({preventScroll:true}); }
+}
+function answerLearn(c, g){
+  rate(c, g);
+  if (g === 2) X.ok++; else { X.bad.includes(c.id) || X.bad.push(c.id); X.ids.splice(Math.min(X.ids.length, X.i + 4), 0, c.id); }
+  X.i++; X.flip = false; snap(); vSession();
+}
+function answerMc(c, o){
+  X.ans = o; const right = o === c.a;
+  rate(c, right ? 2 : 0);
+  if (right) X.ok++; else { X.bad.includes(c.id) || X.bad.push(c.id); if (X.mode === 'abfrage') X.ids.splice(Math.min(X.ids.length, X.i + 4), 0, c.id); }
+  snap(); vSession();
+}
+function nextCard(){ X.i++; X.ans = null; X.opts = null; snap(); vSession(); }
+function vResult(){
+  const exam = X.mode === 'pruefung', n = exam ? X.ids.length : X.total;
+  const pc = Math.round((exam ? X.ok / n : (n - X.bad.length) / n) * 100);
+  const bad = X.bad.map(byId).filter(Boolean);
+  view.innerHTML = `<div class="wrap"><div class="res"><div class="pc ${pc >= 80 ? 'good' : ''}">${pc} %</div>
+    <p>${exam ? `${X.ok} von ${n} richtig` : `${n - bad.length} von ${n} Karten auf Anhieb gewusst`}</p>
+    <div class="btns">${bad.length ? `<button class="btn pri" id="again">Fehler üben (${bad.length})</button>` : ''}<button class="btn ai" id="new">Neue Runde, gleiche Auswahl</button><a class="btn" href="#karten">Auswahl ändern</a></div>
+    ${bad.length ? `<ul class="wrong">${bad.map(c => `<li><b>${esc(c.q)}</b><span>${esc(c.a)}</span></li>`).join('')}</ul>` : ''}</div></div>`;
+  const mode = X.mode;
+  if ($('#again')) $('#again').onclick = () => startSession(bad, {all: true, mode: mode === 'pruefung' ? 'lernen' : mode});
+  $('#new').onclick = () => startSession(pool());
+}
+
+/* ---------- Router ---------- */
+function route(){
+  const h = location.hash.slice(1); let m;
+  if (X && h !== 'abfrage' && X.i < X.ids.length && X.i > 0) {} // Sitzung bleibt erhalten
+  if (!h || h === 'start') vStart();
+  else if (m = h.match(/^l-(L\w+?)(?:-(voc|\d+))?$/)) vLesson(m[1], m[2]);
+  else if (m = h.match(/^g-(G\d+)$/)) vGrammar(m[1]);
+  else if (h === 'grammatik') vGrammarList();
+  else if (m = h.match(/^karten(?:-(L\w+))?$/)) vCards(m[1]);
+  else if (h === 'abfrage') vSession();
+  else vStart();
+}
+function render(){ route(); }
+addEventListener('hashchange', () => { route(); if (!/^#l-/.test(location.hash) || true) window.scrollTo(0, 0); });
+
+/* Klicks: Vorlesen, Kana-Details, Checkboxen */
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-say]'); if (s) { e.stopPropagation(); say(s.dataset.say, s.classList.contains('spk') ? s : null); return; }
+  const k = e.target.closest('[data-kana]'); if (k) kanaDialog(k.dataset.kana);
+}, true);
+document.addEventListener('change', e => { const c = e.target.closest('[data-ck]'); if (c) { P.checks[c.dataset.ck] = c.checked; save(); } });
+document.addEventListener('keydown', e => {
+  if (location.hash !== '#abfrage' || !X || e.target.closest('input,select,textarea')) return;
+  if (X.mode === 'lernen') { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc')?.click(); } else if (X.flip && '123'.includes(e.key)) view.querySelector(`[data-r="${+e.key-1}"]`)?.click(); }
+  else if (X.ans === null && '1234'.includes(e.key)) view.querySelector(`[data-o="${+e.key-1}"]`)?.click();
+  else if (X.ans !== null && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('#nx')?.click(); }
+});
+
+/* Sitzung über ein Update hinweg behalten */
+function snap(){ window.claude?.hot?.snapshot?.(() => ({X, hash: location.hash})); }
+const boot = d => { if (d && d.X) X = d.X; route(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
