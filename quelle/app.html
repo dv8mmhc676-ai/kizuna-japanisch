@@ -75,7 +75,9 @@ h2.sec{font:700 14px/1 var(--jp);color:var(--mute);margin:30px 0 12px}
 article{padding:18px 0 10px}
 article h3{font:700 19px/1.3 var(--jp);margin:24px 0 8px}
 article h4{font:700 16px/1.3 var(--jp);margin:18px 0 6px}
-article p{margin:0 0 14px}
+article p,article .para{margin:0 0 14px}
+figure.art{margin:6px 0 18px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#f5f2ea}
+figure.art svg{display:block;width:100%;height:auto}
 article .ln{display:block}
 article .ro{display:block;color:var(--mute);font-style:italic;font-size:14.5px}
 body:not(.romaji) .ro{display:none}
@@ -217,6 +219,7 @@ dialog::backdrop{background:#0b1220aa}
 </nav>
 <dialog id="dlg"></dialog>
 <script id="data" type="application/json">/*DATA*/{}</script>
+<script>/*ART*/</script>
 <script>
 {
 const D = JSON.parse(document.getElementById('data').textContent);
@@ -308,7 +311,8 @@ function md(src, ctx = {}){
   const push = (h) => { out.push(h); if (pend && !/^<h/.test(h)) { out.push(sol(pend)); pend = null; } };
   while (i < L.length){
     const l = L[i];
-    if (!l.trim() || l.trim().startsWith('🖼')) { i++; continue; }
+    if (!l.trim()) { i++; continue; }
+    if (l.trim().startsWith('🖼')) { push(figs(l.trim())); i++; continue; }
     let m;
     if (m = l.match(/^(#{1,4})\s+(.*)$/)) {
       const lv = Math.min(4, m[1].length + 1), t = m[2];
@@ -333,10 +337,11 @@ function md(src, ctx = {}){
       continue;
     }
     // Absatz
-    const p = []; while (i < L.length && L[i].trim() && !(p.length && blockStart(L[i]))) { if (!L[i].trim().startsWith('🖼')) p.push(L[i]); i++; }
+    const p = []; while (i < L.length && L[i].trim() && !(p.length && blockStart(L[i]))) { p.push(L[i]); i++; }
     let html = '', ex = null;
     for (let j = 0; j < p.length; j++){
       const t = p[j].trim();
+      if (t.startsWith('🖼')) { html += figs(t); continue; }
       const em = t.match(/^\*\*(Ü\d+)/); if (j === 0 && em) ex = em[1];
       const dm = ctx.dialog && t.match(/^([^\s：:]{1,6})：(.+)$/);
       if (dm) {
@@ -347,10 +352,14 @@ function md(src, ctx = {}){
       else if (isRo(t)) html += `<span class="ro">${inline(t.slice(1,-1))}</span>`;
       else html += `<span class="ln">${inline(t)}</span>`;
     }
-    push(ctx.dialog && /class="dl"/.test(html) ? `<div>${html}</div>` : `<p>${html}</p>`);
+    push(`<div class="para">${html}</div>`);
     if (ex) out.push(sol(ex));
   }
   return out.join('');
+}
+function figs(line){
+  let a = []; try { a = window.ART ? ART.forPlaceholder(line) : []; } catch(e) {}
+  return a.map(x => `<figure class="art">${x.svg}</figure>`).join('');
 }
 function sections(src){
   const parts = src.split(/^## /m); const head = parts.shift();

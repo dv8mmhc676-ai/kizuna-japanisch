@@ -14,3 +14,5 @@ Der Lernfortschritt wird auf dem Gerät gespeichert.
 ## Aufbau
 - `index.html`, `sw.js`, `manifest.json`, Icons: die fertige App (wird von `quelle/build.py` erzeugt)
 - `quelle/`: Vorlage `app.html` und Build-Skript. Das Skript liest die Markdown-Dateien des Lehrwerks ein.
+
+Kartendaten: [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei).
