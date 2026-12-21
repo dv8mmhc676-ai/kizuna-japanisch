@@ -72,7 +72,7 @@ def main():
     data["grammar"] = [g for g in data["grammar"] if g["lesson"] in LESSONS]
     js = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     tpl = (HERE / "app.html").read_text()
-    art = "window.JPGEO=" + (HERE / "jpgeo.json").read_text() + ";\n" + (HERE / "art.js").read_text() + "\nwindow.ART=ART;"
+    art = "window.JPGEO=" + (HERE / "jpgeo.json").read_text() + ";\n" + (HERE / "art.js").read_text().replace("/* Platzhalter → Bilder", (HERE / "art2.js").read_text() + "\n/* Platzhalter → Bilder") + "\nwindow.ART=ART;"
     out = tpl.replace("/*DATA*/{}", js).replace("/*ART*/", art.replace("</", "<\\/"))
     (HERE / "dist").mkdir(exist_ok=True)
     (HERE / "dist/index.html").write_text(out)

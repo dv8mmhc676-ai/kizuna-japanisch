@@ -78,6 +78,10 @@ article h4{font:700 16px/1.3 var(--jp);margin:18px 0 6px}
 article p,article .para{margin:0 0 14px}
 figure.art{margin:6px 0 18px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#f5f2ea}
 figure.art svg{display:block;width:100%;height:auto}
+body:not(.romaji) .sro{display:none}
+figure.art.wide{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){figure.art.wide svg{width:720px;max-width:none}}
+.vtag:hover rect{fill:#fff4e8}
 article .ln{display:block}
 article .ro{display:block;color:var(--mute);font-style:italic;font-size:14.5px}
 body:not(.romaji) .ro{display:none}
@@ -507,7 +511,9 @@ function vLesson(id, tab){
   setNav('start', lname(l.id), '#start');
   const sec = vis[ti];
   let body = md(sec.body, {sol, id: l.id + ':' + ti, dialog: /Lesetext/.test(sec.title)});
-  if (/Vokabeln/.test(sec.title)) body += vocList(l);
+  const scene = k => { try { const f = window.ART && ART.A[k + '_' + l.id]; return f ? `<figure class="art ${k === 'voc' ? 'wide' : ''}">${f()}</figure>` : ''; } catch(e) { return ''; } };
+  if (/Vokabeln/.test(sec.title)) body = scene('voc') + (window.ART && ART.A['voc_' + l.id] ? '<p class="ln" style="color:var(--mute);font-size:14px;margin:-8px 0 14px">Tippe ein Wort im Bild an, um es zu hören. Auf dem Handy kannst du das Bild seitlich wischen.</p>' : '') + body + vocList(l);
+  if (/Lesetext/.test(sec.title)) body = scene('lese') + body;
   if (/Zeichen/.test(sec.title)) body += kanaGrid(l.id === 'L00a' ? 'H' : 'K');
   const name = t => t.replace(/^\d+\.\s*/, '').replace(/\s*[–(].*$/, '').replace(/^Das kann ich jetzt$/, 'Check');
   view.innerHTML = `<section class="lhead"><div class="wrap"><small>${esc(lname(l.id))}</small>

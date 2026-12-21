@@ -1,5 +1,5 @@
 // Offline-Speicher für Kizuna. VERSION wird beim Bauen ersetzt.
-const VERSION = 'kizuna-bf497743fe';
+const VERSION = 'kizuna-02a6e953b8';
 const SHELL = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 const OPT = {ignoreSearch: true, ignoreVary: true};
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
