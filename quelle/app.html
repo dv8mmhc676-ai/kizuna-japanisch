@@ -140,7 +140,9 @@ dialog::backdrop{background:#0b1220aa}
 /* Karten */
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
 .panel h3{margin:0 0 10px;font:700 16px/1.3 var(--jp)}
-.panel .hint{color:var(--mute);font-size:13.5px;margin:-4px 0 10px}
+.panel .intro{font-size:1.04em;padding-top:18px}
+.intro figure.art{margin-top:0}
+.hint{color:var(--mute);font-size:13.5px;margin:-4px 0 10px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opt{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;user-select:none}
 .opt[aria-pressed=true]{border-color:var(--ai);background:var(--ai);color:light-dark(#fff,#0d1322)}
@@ -207,6 +209,29 @@ dialog::backdrop{background:#0b1220aa}
 .empty{color:var(--mute);text-align:center;padding:30px 10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:600px){table{font-size:14px}}
+
+.lt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:6px;background:var(--shu);color:#fff;font:800 13px/1 var(--jp);margin-right:7px;vertical-align:1px}
+.chips button.on .lt{background:var(--shu);color:#fff}
+.chips button:not(.on) .lt{background:#ffffff33}
+.lt.big{min-width:34px;height:34px;font-size:19px;border-radius:9px;margin-right:10px;vertical-align:-4px}
+article h3.stitle{margin-top:4px;font-size:22px;color:var(--shu)}
+article.sx h3:not(.stitle){color:var(--shu)}
+article.sx-T{background:light-dark(#fbe6d2,#3a2b21);border-radius:20px;padding:18px 16px 10px;margin-top:14px}
+article.sx-T .dl .bub{background:light-dark(#fffaf3,#2a211b)}
+article.sx-I{background:light-dark(#eef3f9,#1b2540);border-radius:20px;padding:18px 16px 10px;margin-top:14px}
+article.sx-G blockquote,article.sx-E blockquote{background:light-dark(#efefed,#262a35);border-left:5px solid #8a8d96;border-radius:12px}
+article.sx-G blockquote b:first-child{color:var(--shu)}
+article.sx-G th{background:light-dark(#dcdcd8,#323746)}
+article.sx-E .para .ln:first-child:not(:only-child){font-size:1.08em}
+.para.ex{border-left:3px solid var(--shu);padding-left:12px}
+.hint{color:var(--mute);font-size:14px;margin:-8px 0 14px}
+.tl li.grp{display:block;padding:18px 0 4px;position:relative;z-index:1}
+.tl li.grp>span{display:block;font-size:12.5px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.tl li.grp>b{font:800 20px/1.2 var(--min);color:var(--shu)}
+.tl li.grp.tk a{background:light-dark(#fbe6d2,#3a2b21);border-radius:18px;padding:12px 14px 12px 0;margin-left:-0px}
+.tl li.grp.tk .dot{background:var(--shu);border-color:var(--shu);color:#fff;font-family:var(--min)}
+.tl li.grp.tk .t1{color:var(--shu);font-weight:800}
+.tl .t3{font-size:13.5px;color:var(--mute);margin-top:2px}
 </style>
 </head>
 <body class="romaji">
@@ -235,7 +260,8 @@ const WA = {N:'Nomen',V:'Verb',iA:'い-Adjektiv',naA:'な-Adjektiv',Adv:'Adverb'
 const VG = {u:'う-Verb',ru:'る-Verb',irr:'unregelmäßig'};
 const WHO = {'ゆい':'#d8432a','はな':'#1d3461','たなか':'#2f7d4f','けん':'#a8741a'};
 const PK = {'1':'Paket 1','2':'Paket 2','3':'Paket 3','4':'Paket 4','5':'Paket 5',var:'Varianten',kombi:'Kombinationen'};
-const lessonById = id => D.lessons.find(l => l.id === id);
+const lessonById = id => D.lessons.find(l => l.id === id) || (D.themes || []).find(t => t.id === id);
+const themeStart = id => (D.themes || []).find(t => t.lessons[0] === id);
 
 /* ---------- Fortschritt (Gerät + Konto) ---------- */
 const LS = 'kizuna-v1';
@@ -346,7 +372,7 @@ function md(src, ctx = {}){
     for (let j = 0; j < p.length; j++){
       const t = p[j].trim();
       if (t.startsWith('🖼')) { html += figs(t); continue; }
-      const em = t.match(/^\*\*(Ü\d+)/); if (j === 0 && em) ex = em[1];
+      const em = t.match(/^\*\*(Ü\d+)/), el = t.match(/^\*\*([a-h])\)/); if (j === 0 && em) ex = em[1]; if (j === 0 && el) ex = (ctx.letter ? ctx.letter + ' ' : '') + el[1];
       const dm = ctx.dialog && t.match(/^([^\s：:]{1,6})：(.+)$/);
       if (dm) {
         let ro = ''; if (p[j+1] && isRo(p[j+1])) { ro = `<span class="ro">${inline(p[j+1].trim().slice(1,-1))}</span>`; j++; }
@@ -356,14 +382,14 @@ function md(src, ctx = {}){
       else if (isRo(t)) html += `<span class="ro">${inline(t.slice(1,-1))}</span>`;
       else html += `<span class="ln">${inline(t)}</span>`;
     }
-    push(`<div class="para">${html}</div>`);
+    push(`<div class="para${ex ? ' ex' : ''}">${html}</div>`);
     if (ex) out.push(sol(ex));
   }
   return out.join('');
 }
 function figs(line){
   let a = []; try { a = window.ART ? ART.forPlaceholder(line) : []; } catch(e) {}
-  return a.map(x => `<figure class="art">${x.svg}</figure>`).join('');
+  return a.map(x => `<figure class="art${x.wide ? ' wide' : ''}">${x.svg}</figure>`).join('');
 }
 function sections(src){
   const parts = src.split(/^## /m); const head = parts.shift();
@@ -371,7 +397,7 @@ function sections(src){
 }
 function solutions(secs){
   const s = secs.find(x => /^Lösungen/.test(x.title)); const o = {};
-  if (s) s.body.split('\n').forEach(l => { const m = l.match(/^(Ü\d+):\s*(.+)$/); if (m) o[m[1]] = m[2]; });
+  if (s) s.body.split('\n').forEach(l => { const m = l.match(/^(Ü\d+):\s*(.+)$/) || l.match(/^((?:[EÜVIT]\s+)?[a-h])\)\s*(.+)$/); if (m) o[m[1]] = m[2]; });
   return o;
 }
 
@@ -416,11 +442,11 @@ function setNav(tab, title, back){
   $('#ttl').textContent = title; $('#back').hidden = !back; $('#back').onclick = () => { location.hash = back; };
 }
 const short = l => {
-  const m = l.title.match(/^Lektion\s+(\w+)\s+–\s+(.+?)(?:\s+·\s+(.+))?$/);
+  const m = l.title.match(/^(?:Lektion|Themenkreis)\s+(\w+)\s+–\s+(.+?)(?:\s+·\s+(.+))?$/);
   return m ? {nr: m[1], jp: m[2], de: m[3] || ''} : {nr: l.id, jp: l.title, de: ''};
 };
-const lname = id => 'Lektion ' + (id.startsWith('L00') ? '0' + id.slice(3) : +id.slice(1));
-const mark = l => l.id === 'L00a' ? 'あ' : l.id === 'L00b' ? 'ア' : String(+l.id.slice(1));
+const lname = id => id.startsWith('TK') ? 'Themenkreis ' + id.slice(2) : 'Lektion ' + (id.startsWith('L00') ? '0' + id.slice(3) : +id.slice(1));
+const mark = l => l.id.startsWith('TK') ? '一二三四五六七八九十'[+l.id.slice(2) - 1] : l.id === 'L00a' ? 'あ' : l.id === 'L00b' ? 'ア' : String(+l.id.slice(1));
 
 function scene(){
   const stars = [[40,30,1.6],[120,60,1.1],[210,24,1.4],[300,70,1],[380,36,1.8],[470,58,1.2],[560,22,1.3],[640,64,1],[720,40,1.6],[90,110,1],[260,120,1.2],[520,110,.9],[690,118,1.1],[760,90,1.3],[340,140,.9],[610,150,1]];
@@ -453,11 +479,11 @@ function vStart(){
   const last = lessonById(P.last) || D.lessons[0];
   const s = short(last);
   const due = ALL.filter(c => hard(c.id)).length;
-  view.innerHTML = `<section class="hero">${scene()}<div class="txt"><div class="kz">絆</div><div class="sub">Japanisch lernen mit Familie Hoshino. Band 1, Lektion 0 bis 3</div></div></section>
+  view.innerHTML = `<section class="hero">${scene()}<div class="txt"><div class="kz">絆</div><div class="sub">Japanisch lernen mit Familie Hoshino. Band 1 · Vorkurs Schrift und Themenkreis 1</div></div></section>
   <div class="wrap">
     <div class="cont"><a href="#l-${last.id}"><span class="big">${esc(mark(last))}</span><span><small>${P.last ? 'Weiterlernen' : 'Hier anfangen'}</small><b>${esc(s.jp)}</b> <small>${esc(s.de || lname(last.id))}</small></span></a></div>
     <h2 class="sec">Lektionen</h2>
-    <ul class="tl">${D.lessons.map(l => { const t = short(l), m = Math.round(mastery(l.id)*100); return `<li><a href="#l-${l.id}"><span class="dot ${l.id.startsWith('L00')?'k':''}">${esc(mark(l))}</span><span><span class="t2">${esc(lname(l.id))}</span><div class="t1">${esc(t.jp)}${t.de ? ' · ' + esc(t.de) : ''}</div><div class="bar" title="${m}% der Karten sicher"><i style="width:${m}%"></i></div></span></a></li>`; }).join('')}</ul>
+    <ul class="tl">${D.lessons.map(l => { const t = short(l), m = Math.round(mastery(l.id)*100), tk = themeStart(l.id), ts = tk && short(tk); return (l.id === 'L00a' ? `<li class="grp"><span>Vorkurs</span><b>Die Schrift</b></li>` : '') + (tk ? `<li class="grp tk"><a href="#l-${tk.id}"><span class="dot">${esc(mark(tk))}</span><span><span class="t2">${esc(lname(tk.id))} · Lektion ${+tk.lessons[0].slice(1)}–${+tk.lessons[tk.lessons.length-1].slice(1)}</span><div class="t1">${esc(ts.jp)}</div><div class="t3">${esc(ts.de)} · Einleitung lesen</div></span></a></li>` : '') + `<li><a href="#l-${l.id}"><span class="dot ${l.id.startsWith('L00')?'k':''}">${esc(mark(l))}</span><span><span class="t2">${esc(lname(l.id))}</span><div class="t1">${esc(t.jp)}${t.de ? ' · ' + esc(t.de) : ''}</div><div class="bar" title="${m}% der Karten sicher"><i style="width:${m}%"></i></div></span></a></li>`; }).join('')}</ul>
     <h2 class="sec">Üben</h2>
     <div class="stat"><div><b>${ALL.filter(c=>known(c.id)).length}</b><small>Karten sicher</small></div><div><b>${due}</b><small>schwierig</small></div><div><b>${ALL.length}</b><small>Karten gesamt</small></div></div>
     <a class="btn ai" style="width:100%" href="#karten">Karteikarten öffnen</a>
@@ -507,21 +533,29 @@ function vLesson(id, tab){
   const s = short(l), {head, secs} = sections(l.md), sol = solutions(secs);
   const vis = secs.filter(x => !/^Lösungen/.test(x.title));
   let ti = tab === 'voc' ? vis.findIndex(x => /Vokabeln|Zeichen/.test(x.title)) : +tab || 0; if (ti < 0 || ti >= vis.length) ti = 0;
-  const meta = head.split('\n').filter(x => x.trim() && !x.startsWith('# '));
+  const meta = head.split('\n').filter(x => x.trim().startsWith('**'));
+  const intro = head.split('\n').filter(x => !x.startsWith('# ') && !x.trim().startsWith('**')).join('\n').trim();
   setNav('start', lname(l.id), '#start');
   const sec = vis[ti];
-  let body = md(sec.body, {sol, id: l.id + ':' + ti, dialog: /Lesetext/.test(sec.title)});
+  const LT = t => (t.match(/^([A-ZÜ✓])\s·\s/) || [])[1] || '';
+  const lt = LT(sec.title), campus = !!lt;
+  let body = md(sec.body, {sol, letter: lt, id: l.id + ':' + ti, dialog: /Lesetext/.test(sec.title) || lt === 'T'});
   const scene = k => { try { const f = window.ART && ART.A[k + '_' + l.id]; return f ? `<figure class="art ${k === 'voc' ? 'wide' : ''}">${f()}</figure>` : ''; } catch(e) { return ''; } };
-  if (/Vokabeln/.test(sec.title)) body = scene('voc') + (window.ART && ART.A['voc_' + l.id] ? '<p class="ln" style="color:var(--mute);font-size:14px;margin:-8px 0 14px">Tippe ein Wort im Bild an, um es zu hören. Auf dem Handy kannst du das Bild seitlich wischen.</p>' : '') + body + vocList(l);
-  if (/Lesetext/.test(sec.title)) body = scene('lese') + body;
+  const hasVocArt = window.ART && ART.A['voc_' + l.id];
+  if (/Vokabeln/.test(sec.title) && !campus) body = scene('voc') + (hasVocArt ? '<p class="ln hint">Tippe ein Wort im Bild an, um es zu hören. Auf dem Handy kannst du das Bild seitlich wischen.</p>' : '') + body + vocList(l);
+  if (lt === 'W') body = body.replace('</figure>', '</figure><p class="ln hint">Tippe ein Wort im Bild an, um es zu hören. Auf dem Handy kannst du das Bild seitlich wischen.</p>') + vocList(l);
+  if (/Lesetext/.test(sec.title) && !campus) body = scene('lese') + body;
   if (/Zeichen/.test(sec.title)) body += kanaGrid(l.id === 'L00a' ? 'H' : 'K');
-  const name = t => t.replace(/^\d+\.\s*/, '').replace(/\s*[–(].*$/, '').replace(/^Das kann ich jetzt$/, 'Check');
+  const name = t => { const m = t.match(/^([A-ZÜ✓])\s·\s(.+)$/); if (m) return m[2].replace(/\s+–.*$/, '').replace(/^Das kann ich jetzt$/, 'Check'); return t.replace(/^\d+\.\s*/, '').replace(/\s*[–(].*$/, '').replace(/^Das kann ich jetzt$/, 'Check'); };
+  const badge = t => { const b = LT(t); return b ? `<b class="lt">${esc(b)}</b>` : ''; };
+  const ttl = t => { const m = t.match(/^([A-ZÜ✓])\s·\s(.+)$/); return m ? `<b class="lt big">${esc(m[1])}</b>${inline(m[2])}` : inline(t.replace(/^\d+\.\s*/, '')); };
+  const nextL = l.id.startsWith('TK') ? l.lessons[0] : null;
   view.innerHTML = `<section class="lhead"><div class="wrap"><small>${esc(lname(l.id))}</small>
     <h2>${esc(s.jp)}</h2>${s.de ? `<div class="de">${esc(s.de)}</div>` : ''}
     <div class="meta">${meta.map(inline).join('<br>')}</div>
-    <div class="chips" role="tablist">${vis.map((x, i) => `<button role="tab" aria-selected="${i===ti}" class="${i===ti?'on':''}" data-tab="${i}">${esc(name(x.title))}</button>`).join('')}</div></div></section>
-    <div class="wrap"><article><h3 style="margin-top:4px;font-size:22px">${inline(sec.title.replace(/^\d+\.\s*/, ''))}</h3>${body}
-    <div class="pager">${ti > 0 ? `<a class="btn" href="#l-${l.id}-${ti-1}">← ${esc(name(vis[ti-1].title))}</a>` : '<span></span>'}${ti < vis.length-1 ? `<a class="btn pri" href="#l-${l.id}-${ti+1}">${esc(name(vis[ti+1].title))} →</a>` : `<a class="btn pri" href="#karten-${l.id}">Karteikarten →</a>`}</div></article></div>`;
+    <div class="chips" role="tablist">${vis.map((x, i) => `<button role="tab" aria-selected="${i===ti}" class="${i===ti?'on':''}" data-tab="${i}">${badge(x.title)}${esc(name(x.title))}</button>`).join('')}</div></div></section>
+    <div class="wrap">${ti === 0 && intro ? `<div class="intro">${md(intro, {id: l.id + ':i'})}</div>` : ''}<article class="${lt ? 'sx sx-' + (lt === '✓' ? 'C' : lt === 'Ü' ? 'U' : lt) : ''}"><h3 class="stitle">${ttl(sec.title)}</h3>${body}
+    <div class="pager">${ti > 0 ? `<a class="btn" href="#l-${l.id}-${ti-1}">← ${esc(name(vis[ti-1].title))}</a>` : '<span></span>'}${ti < vis.length-1 ? `<a class="btn pri" href="#l-${l.id}-${ti+1}">${esc(name(vis[ti+1].title))} →</a>` : nextL ? `<a class="btn pri" href="#l-${nextL}">${esc(lname(nextL))} →</a>` : `<a class="btn pri" href="#karten-${l.id}">Karteikarten →</a>`}</div></article></div>`;
   view.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { history.replaceState(null, '', '#l-' + l.id + '-' + b.dataset.tab); route(); });
   view.querySelector('.chips .on')?.scrollIntoView({inline:'center', block:'nearest'});
   window.scrollTo(0, 0);
@@ -702,7 +736,7 @@ function route(){
   const h = location.hash.slice(1); let m;
   if (X && h !== 'abfrage' && X.i < X.ids.length && X.i > 0) {} // Sitzung bleibt erhalten
   if (!h || h === 'start') { vStart(); showOffline(); }
-  else if (m = h.match(/^l-(L\w+?)(?:-(voc|\d+))?$/)) vLesson(m[1], m[2]);
+  else if (m = h.match(/^l-((?:L|TK)\w+?)(?:-(voc|\d+))?$/)) vLesson(m[1], m[2]);
   else if (m = h.match(/^g-(G\d+)$/)) vGrammar(m[1]);
   else if (h === 'grammatik') vGrammarList();
   else if (m = h.match(/^karten(?:-(L\w+))?$/)) vCards(m[1]);

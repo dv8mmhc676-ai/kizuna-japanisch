@@ -197,6 +197,11 @@ const MAP = [
   [/Katze an allen|Katze auf \/ unter/, 'katze'], [/vier Schätze|Tusche anreiben/, 'schaetze']
 ];
 function forPlaceholder(line){
+  const km = line.match(/^🖼\s*\[([\w-]+)\]\s*(.*)$/);
+  if (km) {
+    const k = km[1].replace(/^lesetext-/, 'lese-').replace(/^wortschatz-/, 'voc-').replace(/-/g, '_');
+    return A[k] ? [{k, svg: A[k](), cap: km[2], wide: /^(voc_|wortbild)/.test(k)}] : [];
+  }
   const t = line.replace(/^🖼\s*/, '').replace(/^\*|\*$/g, '').replace(/^(Bild|Grafik):\s*/, '');
   const keys = [];
   for (const part of t.split(/\s+·\s+/)) for (const [re, k] of MAP) if (re.test(part) && !keys.includes(k)) { keys.push(k); break; }

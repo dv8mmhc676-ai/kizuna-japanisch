@@ -62,6 +62,14 @@ def main():
         m = re.search(r"^# (.+)$", md, re.M)
         title = m.group(1) if m else lid
         data["lessons"].append({"id": lid, "title": title, "md": md, "vocab": rows, "tips": tips})
+    data["themes"] = []
+    for f in sorted((SRC / "02_lektionen").glob("TK*/themenkreis.md")):
+        md = f.read_text()
+        m = re.search(r"^# (.+)$", md, re.M)
+        r = re.search(r"\*\*Lektionen:\*\*\s*L(\d+)\s*[–-]\s*L(\d+)", md)
+        ls = [f"L{i:02d}" for i in range(int(r.group(1)), int(r.group(2)) + 1)] if r else []
+        data["themes"].append({"id": f.parent.name, "title": m.group(1) if m else f.parent.name, "md": md,
+                               "lessons": [l for l in ls if l in LESSONS], "vocab": [], "tips": ""})
     for f in sorted((SRC / "04_grammatik/kapitel").glob("G*.md")):
         md = f.read_text()
         m = re.search(r"^# (.+)$", md, re.M)
@@ -72,7 +80,7 @@ def main():
     data["grammar"] = [g for g in data["grammar"] if g["lesson"] in LESSONS]
     js = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     tpl = (HERE / "app.html").read_text()
-    art = "window.JPGEO=" + (HERE / "jpgeo.json").read_text() + ";\n" + (HERE / "art.js").read_text().replace("/* Platzhalter → Bilder", (HERE / "art2.js").read_text() + "\n/* Platzhalter → Bilder") + "\nwindow.ART=ART;"
+    art = "window.JPGEO=" + (HERE / "jpgeo.json").read_text() + ";\n" + (HERE / "art.js").read_text().replace("/* Platzhalter → Bilder", (HERE / "art2.js").read_text() + "\n" + (HERE / "art3.js").read_text() + "\n/* Platzhalter → Bilder") + "\nwindow.ART=ART;"
     out = tpl.replace("/*DATA*/{}", js).replace("/*ART*/", art.replace("</", "<\\/"))
     (HERE / "dist").mkdir(exist_ok=True)
     (HERE / "dist/index.html").write_text(out)
